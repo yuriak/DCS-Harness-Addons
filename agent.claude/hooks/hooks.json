@@ -1,0 +1,81 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${DCS_BRIDGE_PYTHON}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/client.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${DCS_BRIDGE_PYTHON}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/client.py\" hook",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${DCS_BRIDGE_PYTHON}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/client.py\" hook",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${DCS_BRIDGE_PYTHON}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/client.py\" hook",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${DCS_BRIDGE_PYTHON}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/client.py\" hook",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${DCS_BRIDGE_PYTHON}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/client.py\" hook",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${DCS_BRIDGE_PYTHON}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/client.py\" hook",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

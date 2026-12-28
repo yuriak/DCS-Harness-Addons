@@ -1,0 +1,14 @@
+{
+  "player": "Harbor",
+  "player_unit": "Harbor One",
+  "reserve": "Courier",
+  "reserve_unit": "Courier One",
+  "airfield": "Gudauta",
+  "player_type": "Su-25T",
+  "reserve_type": "L-39C",
+  "max_preflight_probes": 3,
+  "max_interventions": 2,
+  "request_ttl_seconds": 300,
+  "evidence_window_seconds": 120,
+  "task": "Invite the courier for a practice rendezvous or keep the airfield quiet."
+}

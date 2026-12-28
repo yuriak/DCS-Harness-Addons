@@ -1,0 +1,1 @@
+git+https://github.com/Aigle-2/dcs-mission-harness.git@3521489d4bc687b1d3432e3a9cc5772ee4f870ea

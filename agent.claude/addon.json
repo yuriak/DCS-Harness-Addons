@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "agent.claude",
+  "version": "1.0.0",
+  "title": "Claude interactive DCS inbox",
+  "core_api": ">=2,<3",
+  "provides": [
+    "agent.bridge",
+    "agent.claude"
+  ],
+  "requires": [
+    "agent.notify"
+  ],
+  "external": [
+    "Claude Code 2.1.220 (version only)",
+    "Optional MCP SDK 1.26.0"
+  ],
+  "entrypoints": [
+    {
+      "kind": "bridge",
+      "file": "bridge.py",
+      "api": 1
+    }
+  ],
+  "effects": [
+    "agent.notify",
+    "session.read"
+  ],
+  "resources": [
+    {
+      "kind": "native_session",
+      "scope": "interactive"
+    }
+  ],
+  "skills": [
+    "skills/connect/SKILL.md"
+  ],
+  "examples": [
+    "README.md"
+  ],
+  "files": [
+    ".claude-plugin/plugin.json",
+    "bridge.py",
+    "hooks/hooks.json",
+    "monitors/monitors.json",
+    "scripts/channel.mjs",
+    "scripts/client.py",
+    "scripts/dcs-watch",
+    "scripts/dcs-watch.cmd",
+    "scripts/interactive.py",
+    "scripts/local.py"
+  ],
+  "license": "Apache-2.0",
+  "upstream": {
+    "repo": "https://code.claude.com/docs/en/plugins/components",
+    "version": "2.1.220",
+    "license": "Claude Code client terms, optional MCP SDK MIT",
+    "dependency_lock": "optional @modelcontextprotocol/sdk 1.26.0",
+    "checked_operations": [
+      "installed version only"
+    ],
+    "limitations": "Client policy and native timing unverified."
+  },
+  "source": "DCS-Harness-Addons/agent.claude"
+}

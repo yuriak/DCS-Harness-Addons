@@ -1,0 +1,6 @@
+{
+  "author.agentic": {"python":"/opt/agentic/bin/python"},
+  "author.aigle": {"python":"/opt/aigle/bin/python"},
+  "author.sortie": {"python":"/opt/mcp/bin/python","node":"/opt/node/bin/node","server":"/opt/sortie/dist/index.js"},
+  "evidence.dms": {"executable":"/opt/dms/bin/dms-tacview","path":"/tmp/authorized.txt.acmi"}
+}

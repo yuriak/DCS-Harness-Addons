@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "training.timer",
+  "version": "1.0.0",
+  "title": "Ordered gate challenge",
+  "core_api": ">=2,<3",
+  "provides": [
+    "game.timer"
+  ],
+  "requires": [
+    "live.lua",
+    "live.f10"
+  ],
+  "optional": [
+    "live.grpc",
+    "voice.srs",
+    "evidence.acmi",
+    "agent.notify"
+  ],
+  "effects": [
+    "mission.write",
+    "f10.write",
+    "workspace.write",
+    "radio.write"
+  ],
+  "resources": [
+    {
+      "kind": "menu",
+      "scope": "group"
+    },
+    {
+      "kind": "mission_script",
+      "teardown": "explicit"
+    }
+  ],
+  "external": [
+    "DCS-gRPC 9bb12cf with Eval",
+    "pydcs c6e16c8 for authoring"
+  ],
+  "entrypoints": [
+    {
+      "kind": "runtime",
+      "file": "plugin.py",
+      "api": 1,
+      "stop": "cleanup"
+    }
+  ],
+  "files": [
+    "build.py",
+    "course.json",
+    "course.lua",
+    "plugin.py"
+  ],
+  "skills": [
+    "skills/timer/SKILL.md"
+  ],
+  "examples": [
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "source": "DCS-Harness-Addons/training.timer",
+  "upstream": {
+    "pydcs": {
+      "repo": "https://github.com/pydcs/dcs.git",
+      "commit": "c6e16c862faf8063daff190a2495f3d3f60ad11e",
+      "tree": "0fc4fa67a557c48a81c8dadd7f93bf60dee38c44",
+      "license": "LGPL-3.0-or-later",
+      "role": "author",
+      "runtime": "Python 3.12 / DCS",
+      "lock": "pyproject.toml + setup.py",
+      "limitations": "candidate, live unverified",
+      "supersedes": "e20f328"
+    },
+    "dcs_grpc": {
+      "repo": "https://github.com/DCS-gRPC/rust-server.git",
+      "commit": "9bb12cfb31bd9ccc364f38fa6d835ba6a371a969",
+      "tree": "e9eff232aecb167e82fbf74d36e347c06510b4f1",
+      "license": "AGPL-3.0",
+      "role": "live",
+      "runtime": "Python 3.12 / DCS",
+      "lock": "pyproject.toml + setup.py",
+      "limitations": "candidate, live unverified",
+      "supersedes": null
+    }
+  }
+}

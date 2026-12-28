@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sortie-offline": {
+      "command": "node",
+      "args": ["<absolute>/dist/index.js", "--tools", "dcs_miz_open,dcs_miz_set_weather,dcs_miz_validate,dcs_miz_save_as"],
+      "env": {"DCS_MISSION_OUTPUT_DIR": "<absolute-fresh-folder>", "DCS_MCP_UPDATE_CHECK": "off", "DCS_MCP_STATE_DIR": "off"}
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "examples.weather-remix",
+  "title": "Weather remix and human handoff",
+  "version": "1.0.0",
+  "core_api": ">=2,<3",
+  "provides": [
+    "example.weather-remix"
+  ],
+  "requires": [],
+  "optional": [
+    "mission.weather",
+    "mission.pydcs"
+  ],
+  "examples": [
+    "README.md",
+    "variants.json"
+  ],
+  "license": "Apache-2.0",
+  "files": [],
+  "source": "DCS-Harness-Addons/examples.weather-remix"
+}

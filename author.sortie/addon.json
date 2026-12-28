@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "author.sortie",
+  "title": "Sortie offline weather editor",
+  "version": "1.0.0",
+  "core_api": ">=2,<3",
+  "provides": [
+    "mission.weather"
+  ],
+  "requires": [
+    "mission.inspect"
+  ],
+  "optional": [],
+  "examples": [
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "entrypoints": [
+    {
+      "kind": "runtime",
+      "file": "plugin.py",
+      "api": 1
+    }
+  ],
+  "effects": [
+    "workspace.write",
+    "process.spawn"
+  ],
+  "external": [
+    "Node 24 with upstream package-lock.json and Python 3.12 MCP SDK"
+  ],
+  "fallback": "manual Mission Editor save as",
+  "upstream": {
+    "repo": "https://github.com/sharRahul/dcs-sortie-mcp",
+    "source_digest": "git:22f195caf020a28fa6877ba3a92470a9178f3e64",
+    "commit": "22f195caf020a28fa6877ba3a92470a9178f3e64",
+    "license": "Apache-2.0 and separate NOTICE",
+    "runtime": "Node 24 with upstream package-lock.json and Python 3.12 MCP SDK",
+    "dependency_lock": "requirements.txt",
+    "checked_operations": [
+      "source inspection only"
+    ],
+    "limitations": "Requires centralized offline verification",
+    "supersedes": null
+  },
+  "files": [
+    "mcp.json",
+    "plugin.py",
+    "requirements.txt"
+  ],
+  "source": "DCS-Harness-Addons/author.sortie"
+}

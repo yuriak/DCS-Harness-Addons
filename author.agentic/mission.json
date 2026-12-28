@@ -1,0 +1,16 @@
+{
+  "name": "Airborne",
+  "theatre": "Caucasus",
+  "flights": [{
+    "name": "TestFlight",
+    "aircraft_type": "Su-27",
+    "country": "Russia",
+    "side": "red",
+    "group_size": 1,
+    "position": {"x": -280000, "y": 680000},
+    "altitude": 4000,
+    "speed": 792,
+    "skill": "Player",
+    "modulation": null
+  }]
+}

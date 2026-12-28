@@ -1,0 +1,11 @@
+{
+  "group": "Course",
+  "unit": "Course Lead",
+  "aircraft": "Su-25T",
+  "start": {"x": -248000, "z": 480000, "altitude": 2400, "speed_kmh": 648},
+  "gates": [
+    {"x": -238000, "z": 480000, "radius": 600, "low": 2100, "high": 2700},
+    {"x": -231000, "z": 480000, "radius": 600, "low": 2100, "high": 2700},
+    {"x": -224000, "z": 480000, "radius": 600, "low": 2100, "high": 2700}
+  ]
+}

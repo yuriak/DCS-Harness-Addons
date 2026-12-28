@@ -1,0 +1,1 @@
+{"base":"baseline.miz","allow":["/mission/weather/season/temperature"],"variants":[{"output":"cold.miz","temperature":13},{"output":"winter.miz","temperature":5},{"output":"warm.miz","temperature":30}]}

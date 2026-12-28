@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "sim.dcsctl",
+  "version": "1.0.0",
+  "title": "Windows test profile and manual handoff",
+  "core_api": ">=2,<3",
+  "provides": [
+    "host.dcsctl"
+  ],
+  "requires": [],
+  "optional": [
+    "live.session"
+  ],
+  "effects": [
+    "process.start",
+    "process.restart",
+    "profile.write",
+    "workspace.write",
+    "screenshot.write"
+  ],
+  "resources": [
+    {
+      "kind": "process",
+      "teardown": "owned_child_only"
+    },
+    {
+      "kind": "profile",
+      "scope": "selected_test_profile"
+    }
+  ],
+  "external": [
+    "dcsctl 0.3.2 d72156e",
+    "Windows GameGUI hook"
+  ],
+  "entrypoints": [
+    {
+      "kind": "runtime",
+      "file": "plugin.py",
+      "api": 1
+    }
+  ],
+  "files": [
+    "plugin.py"
+  ],
+  "skills": [],
+  "examples": [
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "source": "DCS-Harness-Addons/sim.dcsctl",
+  "upstream": {
+    "repo": "https://github.com/Rolln-dev/dcsctl-public",
+    "commit": "d72156e8c960b097305ef98fa03199dcbef0ef9e",
+    "version": "0.3.2",
+    "license": "MIT",
+    "dependency_lock": "player-managed executable and matching GameGUI hook",
+    "checked_operations": [
+      "controller source only"
+    ],
+    "limitations": "Windows and restart behavior await live approval."
+  }
+}

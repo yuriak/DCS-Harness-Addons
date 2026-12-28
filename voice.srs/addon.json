@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "voice.srs",
+  "version": "1.0.0",
+  "title": "Short SRS announcements and group text",
+  "core_api": ">=2,<3",
+  "provides": [
+    "voice.srs"
+  ],
+  "requires": [
+    "live.grpc",
+    "live.f10"
+  ],
+  "optional": [],
+  "effects": [
+    "radio.write",
+    "f10.write"
+  ],
+  "resources": [
+    {
+      "kind": "frequency",
+      "scope": "session"
+    }
+  ],
+  "external": [
+    "DCS-gRPC 9bb12cf",
+    "SRS and configured TTS"
+  ],
+  "entrypoints": [
+    {
+      "kind": "runtime",
+      "file": "plugin.py",
+      "api": 1,
+      "stop": "cleanup"
+    }
+  ],
+  "files": [
+    "plugin.py"
+  ],
+  "skills": [
+    "skills/srs/SKILL.md"
+  ],
+  "examples": [
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "source": "DCS-Harness-Addons/voice.srs",
+  "upstream": {
+    "dcs_grpc": {
+      "repo": "https://github.com/DCS-gRPC/rust-server.git",
+      "commit": "9bb12cfb31bd9ccc364f38fa6d835ba6a371a969",
+      "tree": "e9eff232aecb167e82fbf74d36e347c06510b4f1",
+      "license": "AGPL-3.0",
+      "role": "live",
+      "runtime": "Python 3.12 / DCS",
+      "lock": "pyproject.toml + setup.py",
+      "limitations": "candidate, live unverified",
+      "supersedes": null
+    }
+  }
+}

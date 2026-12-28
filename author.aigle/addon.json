@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "author.aigle",
+  "title": "Aigle archive inspection",
+  "version": "1.0.0",
+  "core_api": ">=2,<3",
+  "provides": [
+    "mission.archive"
+  ],
+  "requires": [
+    "mission.inspect"
+  ],
+  "optional": [],
+  "examples": [
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "entrypoints": [
+    {
+      "kind": "runtime",
+      "file": "plugin.py",
+      "api": 1
+    }
+  ],
+  "effects": [
+    "workspace.write",
+    "process.spawn"
+  ],
+  "external": [
+    "Python 3.12 isolated interpreter"
+  ],
+  "fallback": "mission inspect",
+  "upstream": {
+    "repo": "https://github.com/Aigle-2/dcs-mission-harness",
+    "source_digest": "git:3521489d4bc687b1d3432e3a9cc5772ee4f870ea",
+    "commit": "3521489d4bc687b1d3432e3a9cc5772ee4f870ea",
+    "license": "MIT",
+    "runtime": "Python 3.12 isolated interpreter",
+    "dependency_lock": "requirements.txt",
+    "checked_operations": [
+      "source inspection only"
+    ],
+    "limitations": "Requires centralized offline verification",
+    "supersedes": null
+  },
+  "files": [
+    "plugin.py",
+    "requirements.txt"
+  ],
+  "source": "DCS-Harness-Addons/author.aigle"
+}

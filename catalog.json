@@ -1,0 +1,766 @@
+{
+  "distribution": "DCS-Harness-Addons",
+  "version": "1.0.0",
+  "state": "candidate",
+  "core_api": ">=2,<3",
+  "packages": [
+    {
+      "schema": 1,
+      "id": "agent.claude",
+      "version": "1.0.0",
+      "title": "Claude interactive DCS inbox",
+      "core_api": ">=2,<3",
+      "provides": [
+        "agent.bridge",
+        "agent.claude"
+      ],
+      "requires": [
+        "agent.notify"
+      ],
+      "external": [
+        "Claude Code 2.1.220 (version only)",
+        "Optional MCP SDK 1.26.0"
+      ],
+      "entrypoints": [
+        {
+          "kind": "bridge",
+          "file": "bridge.py",
+          "api": 1
+        }
+      ],
+      "effects": [
+        "agent.notify",
+        "session.read"
+      ],
+      "resources": [
+        {
+          "kind": "native_session",
+          "scope": "interactive"
+        }
+      ],
+      "skills": [
+        "skills/connect/SKILL.md"
+      ],
+      "examples": [
+        "README.md"
+      ],
+      "files": [
+        ".claude-plugin/plugin.json",
+        "bridge.py",
+        "hooks/hooks.json",
+        "monitors/monitors.json",
+        "scripts/channel.mjs",
+        "scripts/client.py",
+        "scripts/dcs-watch",
+        "scripts/dcs-watch.cmd",
+        "scripts/interactive.py",
+        "scripts/local.py"
+      ],
+      "license": "Apache-2.0",
+      "upstream": {
+        "repo": "https://code.claude.com/docs/en/plugins/components",
+        "version": "2.1.220",
+        "license": "Claude Code client terms, optional MCP SDK MIT",
+        "dependency_lock": "optional @modelcontextprotocol/sdk 1.26.0",
+        "checked_operations": [
+          "installed version only"
+        ],
+        "limitations": "Client policy and native timing unverified."
+      },
+      "source": "DCS-Harness-Addons/agent.claude",
+      "path": "agent.claude",
+      "digest": "24b51e68c18b9ae24928dbb2a25e31c7c5b02cef6d0e2f3748dc7ddbb645e6bb",
+      "hashes": {
+        ".claude-plugin/plugin.json": "17d576c5c7f8434df0fb164d25854898c3c9c56632238440b652402a90e59cc1",
+        "README.md": "8ec312c316e04c904994584feabc30c2c101e0b46d494928abc33494ddb0fa6f",
+        "addon.json": "ba2704cc63b6432d1a1b1f60771a104df5bae52cfeccef2d4f20724b00c99881",
+        "bridge.py": "27666bb9847ea2aaa2f6c9d6ca5f9b0eecc545724a929d512a01cd96f5c55989",
+        "hooks/hooks.json": "6e819f033c6b0cfa74ba688b1bd7f6b969e07e4a4ec3b89b1b6f6b5f8a2d963d",
+        "monitors/monitors.json": "507cfb05671d5fdbc347b2f44491e5a583fd2496ab004451ad7294de987c196b",
+        "scripts/channel.mjs": "8624f013a7c257d8c18b5285cca06acde5b265bf1f3a12cfbc0bfe894dfb890b",
+        "scripts/client.py": "75395c21e2e0080a0e17ad15f03cc730bddeda5360e2b182c7f88c7c619f1d4c",
+        "scripts/dcs-watch": "1284817a6578994c8583471565997e433a1213f8c41086ba7827a250ee873fb0",
+        "scripts/dcs-watch.cmd": "87d37cf9455efefae8bdca6a75fdf08073fb73c6c81f4f0105dbbafee5ad88e0",
+        "scripts/interactive.py": "130313951642466ffea15659b3a7a0e5deaa32e3ebab6b938bccd46c5a30da73",
+        "scripts/local.py": "c04de4ccae62d28f9f8b895f05ca4a952ce5eaddda371d24c24226f4b6174a9c",
+        "skills/connect/SKILL.md": "de561a47df23a2500370f08ef2f748a7843d213f7c5cc0d6f4f10d00db1f342b"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "agent.codex",
+      "version": "1.0.0",
+      "title": "Codex interactive DCS inbox",
+      "core_api": ">=2,<3",
+      "provides": [
+        "agent.bridge",
+        "agent.codex"
+      ],
+      "requires": [
+        "agent.notify"
+      ],
+      "external": [
+        "codex-cli 0.180.0 (schema only)",
+        "websockets==15.0.1"
+      ],
+      "entrypoints": [
+        {
+          "kind": "bridge",
+          "file": "bridge.py",
+          "api": 1
+        }
+      ],
+      "effects": [
+        "agent.notify",
+        "session.read"
+      ],
+      "resources": [
+        {
+          "kind": "native_session",
+          "scope": "interactive"
+        }
+      ],
+      "skills": [
+        "skills/connect/SKILL.md"
+      ],
+      "examples": [
+        "README.md"
+      ],
+      "files": [
+        ".codex-plugin/plugin.json",
+        "bridge.py",
+        "requirements.txt",
+        "scripts/local.py",
+        "scripts/pair.py"
+      ],
+      "license": "Apache-2.0",
+      "upstream": {
+        "repo": "https://github.com/openai/codex",
+        "version": "0.180.0",
+        "license": "Apache-2.0, client service terms apply",
+        "dependency_lock": "requirements.txt",
+        "checked_operations": [
+          "local CLI help and generated schema only"
+        ],
+        "limitations": "Requires shared App Server and an authorized main thread. No delivery tested."
+      },
+      "source": "DCS-Harness-Addons/agent.codex",
+      "path": "agent.codex",
+      "digest": "7c341e61eaf5289d1a727f9ddd9420c09147c48cb163b4ec0d8d47fae3654c1a",
+      "hashes": {
+        ".codex-plugin/plugin.json": "d6935bfe35e7e62cf40aa75daeb74d0b07d25a10fd610a459a8dde42dfe6f9c6",
+        "README.md": "e49cdcd5d57adf6d1b5b90342ea48df06cdf240fa094b1fa5368a10b9aea30c5",
+        "addon.json": "c45f7df1153f51edf410f5610b01976e80a66302be475ff84e14d1cc56f2ccd2",
+        "bridge.py": "a6f0116a95fceab8544e574a27d520d350eb839c80493638c0eafdac374fa869",
+        "requirements.txt": "9ec828179a682425537349fb41440b48a47b1ef006b7b3e1d1542566d3ec6943",
+        "scripts/local.py": "c04de4ccae62d28f9f8b895f05ca4a952ce5eaddda371d24c24226f4b6174a9c",
+        "scripts/pair.py": "180311fc7e1a9331e17877915fc90e3941ee898f8f29921b4146307be73c3ef5",
+        "skills/connect/SKILL.md": "d7718e2b5b5fb81898c38e1dad3b1448ccdbcad9c7b0a616e2adb838935adc1b"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "author.agentic",
+      "title": "Agentic strict mission compiler",
+      "version": "1.0.0",
+      "core_api": ">=2,<3",
+      "provides": [
+        "mission.compile"
+      ],
+      "requires": [
+        "mission.inspect"
+      ],
+      "optional": [],
+      "examples": [
+        "README.md"
+      ],
+      "license": "Apache-2.0",
+      "entrypoints": [
+        {
+          "kind": "runtime",
+          "file": "plugin.py",
+          "api": 1
+        }
+      ],
+      "effects": [
+        "workspace.write",
+        "process.spawn"
+      ],
+      "external": [
+        "Python 3.12 plus the separate compiler environment"
+      ],
+      "fallback": "mission create",
+      "upstream": {
+        "repo": "https://github.com/Gesso64/DCS-Agentic-Mission-Editor",
+        "source_digest": "git:fea296ab99698ff5ab0461cce3b13296d09fe7a4",
+        "commit": "fea296ab99698ff5ab0461cce3b13296d09fe7a4",
+        "license": "MIT",
+        "runtime": "Python 3.12 plus the separate compiler environment",
+        "dependency_lock": "requirements.txt",
+        "checked_operations": [
+          "source inspection only"
+        ],
+        "limitations": "Requires centralized offline verification",
+        "supersedes": null
+      },
+      "files": [
+        "mission.json",
+        "plugin.py",
+        "requirements.txt",
+        "schema-index.json"
+      ],
+      "source": "DCS-Harness-Addons/author.agentic",
+      "path": "author.agentic",
+      "digest": "284826d60fe29fe43d4959711676ac24440a52c4fa509884739f01ff950135d9",
+      "hashes": {
+        "README.md": "63a5e95e67928920413c8f7d9993e2591241b3e06acf622800f62386c5475800",
+        "addon.json": "e419c0a3e0088b0e092afa5be5fb5f87def89e80a2e584b3c325b42839dae52e",
+        "mission.json": "eee8bd32d4d6db5640cf0ababa2dd5613362015e812e6c9ad2e8533dcda273a5",
+        "plugin.py": "1e4c93da22c0d50054c9444c68cbb029100c2d85e81daa6447e95b3ef7575b32",
+        "requirements.txt": "9d8824a8df477174efca684909bf0287bdaf79c3237f72172ce754b0df4c86a6",
+        "schema-index.json": "4f88e8deab97d3d9d3f5b90ad7982b14520fe4f367deb38cc0d32c38707b1f7c"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "author.aigle",
+      "title": "Aigle archive inspection",
+      "version": "1.0.0",
+      "core_api": ">=2,<3",
+      "provides": [
+        "mission.archive"
+      ],
+      "requires": [
+        "mission.inspect"
+      ],
+      "optional": [],
+      "examples": [
+        "README.md"
+      ],
+      "license": "Apache-2.0",
+      "entrypoints": [
+        {
+          "kind": "runtime",
+          "file": "plugin.py",
+          "api": 1
+        }
+      ],
+      "effects": [
+        "workspace.write",
+        "process.spawn"
+      ],
+      "external": [
+        "Python 3.12 isolated interpreter"
+      ],
+      "fallback": "mission inspect",
+      "upstream": {
+        "repo": "https://github.com/Aigle-2/dcs-mission-harness",
+        "source_digest": "git:3521489d4bc687b1d3432e3a9cc5772ee4f870ea",
+        "commit": "3521489d4bc687b1d3432e3a9cc5772ee4f870ea",
+        "license": "MIT",
+        "runtime": "Python 3.12 isolated interpreter",
+        "dependency_lock": "requirements.txt",
+        "checked_operations": [
+          "source inspection only"
+        ],
+        "limitations": "Requires centralized offline verification",
+        "supersedes": null
+      },
+      "files": [
+        "plugin.py",
+        "requirements.txt"
+      ],
+      "source": "DCS-Harness-Addons/author.aigle",
+      "path": "author.aigle",
+      "digest": "275e439152aa373540d544c2495abe2e71a12c23db90aa24774c9f10076465f5",
+      "hashes": {
+        "README.md": "7afac05d447d5d86eb200b4b4264f809a8f345b66f5f424929d57adc5cffd79a",
+        "addon.json": "730ffe756c3833c53b9b86cc29b1be57ab54fdc7edbab8b28d6fda6ba27d0f02",
+        "plugin.py": "e2bc809473ff92c973e3b609507034b0f481388e855f52d6e2a8a19d77c42338",
+        "requirements.txt": "c2b2aa306da905168ec4cc664d88bf6f4a6f4540e6217d17120b28bc9256d1b1"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "author.sortie",
+      "title": "Sortie offline weather editor",
+      "version": "1.0.0",
+      "core_api": ">=2,<3",
+      "provides": [
+        "mission.weather"
+      ],
+      "requires": [
+        "mission.inspect"
+      ],
+      "optional": [],
+      "examples": [
+        "README.md"
+      ],
+      "license": "Apache-2.0",
+      "entrypoints": [
+        {
+          "kind": "runtime",
+          "file": "plugin.py",
+          "api": 1
+        }
+      ],
+      "effects": [
+        "workspace.write",
+        "process.spawn"
+      ],
+      "external": [
+        "Node 24 with upstream package-lock.json and Python 3.12 MCP SDK"
+      ],
+      "fallback": "manual Mission Editor save as",
+      "upstream": {
+        "repo": "https://github.com/sharRahul/dcs-sortie-mcp",
+        "source_digest": "git:22f195caf020a28fa6877ba3a92470a9178f3e64",
+        "commit": "22f195caf020a28fa6877ba3a92470a9178f3e64",
+        "license": "Apache-2.0 and separate NOTICE",
+        "runtime": "Node 24 with upstream package-lock.json and Python 3.12 MCP SDK",
+        "dependency_lock": "requirements.txt",
+        "checked_operations": [
+          "source inspection only"
+        ],
+        "limitations": "Requires centralized offline verification",
+        "supersedes": null
+      },
+      "files": [
+        "mcp.json",
+        "plugin.py",
+        "requirements.txt"
+      ],
+      "source": "DCS-Harness-Addons/author.sortie",
+      "path": "author.sortie",
+      "digest": "089a116202495dd032f70da888851f868300e6dd778c4bc734bded1b27616869",
+      "hashes": {
+        "README.md": "ae3a8631c8aca56dee79a97cd498857110735c548ae817c05eef3361332e1ba8",
+        "addon.json": "a5cf9a628362a9761061628e8afd3b6a32fb03c64882e913ce71ce5bb528ee7c",
+        "mcp.json": "605bb6d994563b74f4b3fa9fc150144cb5c6ecbe5e2c177d786f8427d98aa808",
+        "plugin.py": "550df71773e5c79f3475cf403c54d416d2b2227c4689a8049dc3c885c5584e79",
+        "requirements.txt": "5cec4ace51bdc218728b08b6552e78f19885d5e981a185555f746b3746c79ac1"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "evidence.dms",
+      "title": "DMS Tacview evidence",
+      "version": "1.0.0",
+      "core_api": ">=2,<3",
+      "provides": [
+        "evidence.acmi"
+      ],
+      "requires": [
+        "workspace"
+      ],
+      "optional": [],
+      "examples": [
+        "README.md"
+      ],
+      "license": "Apache-2.0",
+      "entrypoints": [
+        {
+          "kind": "runtime",
+          "file": "plugin.py",
+          "api": 1
+        }
+      ],
+      "effects": [
+        "workspace.write",
+        "process.spawn"
+      ],
+      "external": [
+        "Independent dms-tacview CLI"
+      ],
+      "fallback": "debrief summarize",
+      "upstream": {
+        "repo": "https://github.com/Mooker97/dcs-ai-dynamic-missions",
+        "source_digest": "git:ca26138cc47aeb6c3ec37e3e6b2436b4df9a6672",
+        "commit": "ca26138cc47aeb6c3ec37e3e6b2436b4df9a6672",
+        "license": "Review separately, external install only",
+        "runtime": "Independent dms-tacview CLI",
+        "dependency_lock": "player maintained",
+        "checked_operations": [
+          "CLI source and defaults only"
+        ],
+        "limitations": "Requires centralized offline verification",
+        "supersedes": null,
+        "cli_sha256": "3da325cc1b44c683ed6a55882bfec5d08e19e2a3092c1c8b28d855a40e58ddbb"
+      },
+      "files": [
+        "plugin.py"
+      ],
+      "source": "DCS-Harness-Addons/evidence.dms",
+      "path": "evidence.dms",
+      "digest": "b8113ba1e449b876529b243977fb9644cfb33852704094cda8af44c26fadc0e4",
+      "hashes": {
+        "README.md": "205318448ff589c07546cc5181495459e9a72024a0638d09ef7f980834d3d70c",
+        "addon.json": "790601d9cfb27a485378f6f7ee1493763a4c43897893964208ada0ee9a62494c",
+        "plugin.py": "65b8a8a21fe7f19c45a1df1b7d3f37085b68678b8fafb765622c35ab9cc8810c"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "examples.weather-remix",
+      "title": "Weather remix and human handoff",
+      "version": "1.0.0",
+      "core_api": ">=2,<3",
+      "provides": [
+        "example.weather-remix"
+      ],
+      "requires": [],
+      "optional": [
+        "mission.weather",
+        "mission.pydcs"
+      ],
+      "examples": [
+        "README.md",
+        "variants.json"
+      ],
+      "license": "Apache-2.0",
+      "files": [],
+      "source": "DCS-Harness-Addons/examples.weather-remix",
+      "path": "examples.weather-remix",
+      "digest": "e76d1665c31e513ee0070802ca4fd9073a4ecfbefc30b779c37217741e614cbf",
+      "hashes": {
+        "README.md": "2cadf6a68aeca9f4ac294baf72e84cbf1ed8955e2efa876e98193933b71260fe",
+        "addon.json": "487fb504ecb5a7a0dd31eba1ddd1eca00af0750edc5d86c0235a8e3c34ba6dac",
+        "variants.json": "8c1fb4c58c962e3c0d1ed440d49cec5a3b660b210c54d5beb11523f705eb94cb"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "game.director",
+      "version": "1.0.0",
+      "title": "Harbor liaison and dynamic directing",
+      "core_api": ">=2,<3",
+      "provides": [
+        "game.director"
+      ],
+      "requires": [
+        "live.grpc",
+        "live.f10",
+        "live.lua",
+        "live.events"
+      ],
+      "optional": [
+        "live.telemetry",
+        "agent.notify"
+      ],
+      "effects": [
+        "mission.write",
+        "f10.write",
+        "workspace.write"
+      ],
+      "resources": [
+        {
+          "kind": "menu",
+          "scope": "group"
+        },
+        {
+          "kind": "group",
+          "scope": "authored_reserve",
+          "teardown": "handoff"
+        }
+      ],
+      "external": [
+        "DCS-gRPC 9bb12cf with Eval",
+        "pydcs c6e16c8 for authoring"
+      ],
+      "entrypoints": [
+        {
+          "kind": "runtime",
+          "file": "plugin.py",
+          "api": 1,
+          "stop": "cleanup"
+        }
+      ],
+      "files": [
+        "build.py",
+        "plugin.py",
+        "probe.lua",
+        "scenario.json"
+      ],
+      "skills": [
+        "skills/directing/SKILL.md"
+      ],
+      "examples": [
+        "README.md",
+        "examples.md"
+      ],
+      "license": "Apache-2.0",
+      "source": "DCS-Harness-Addons/game.director",
+      "upstream": {
+        "pydcs": {
+          "repo": "https://github.com/pydcs/dcs.git",
+          "commit": "c6e16c862faf8063daff190a2495f3d3f60ad11e",
+          "tree": "0fc4fa67a557c48a81c8dadd7f93bf60dee38c44",
+          "license": "LGPL-3.0-or-later",
+          "role": "author",
+          "runtime": "Python 3.12 / DCS",
+          "lock": "pyproject.toml + setup.py",
+          "limitations": "candidate, live unverified",
+          "supersedes": "e20f328"
+        },
+        "dcs_grpc": {
+          "repo": "https://github.com/DCS-gRPC/rust-server.git",
+          "commit": "9bb12cfb31bd9ccc364f38fa6d835ba6a371a969",
+          "tree": "e9eff232aecb167e82fbf74d36e347c06510b4f1",
+          "license": "AGPL-3.0",
+          "role": "live",
+          "runtime": "Python 3.12 / DCS",
+          "lock": "pyproject.toml + setup.py",
+          "limitations": "candidate, live unverified",
+          "supersedes": null
+        }
+      },
+      "path": "game.director",
+      "digest": "78ae3be959b346923348d621555e575fffcdf0bdd54027628b8d49af719eb30d",
+      "hashes": {
+        "README.md": "873c4a10b8ba3e96d9246668c1f4997bc8b54736ef5e42e25864cee0c5b7ce40",
+        "addon.json": "ce540502c4222d7e0c7c62836afaa8ecbe2faae50e54b2aa15ea95b90f8aa01d",
+        "build.py": "baf7589322791fe079128821d71d3eca409c5addfd3c770bfff17bbc66d3aa33",
+        "examples.md": "34f6ae59ded0a805c89f8728ec230c947d2590642fdaec13d6e77172687ff5b1",
+        "plugin.py": "362d80b0823d0e83c313a1924a5fc67e441f2deb2d52adabc5052ac761416bf1",
+        "probe.lua": "16e80b8ab6442b7055ac75e6f80ffa5472cc04a01ab4c9fca269b89a52f8a701",
+        "scenario.json": "ab08ad19774a907e101adea10df98a7dfbbeeb1bd90c182df5f0129db9f6a7dd",
+        "skills/directing/SKILL.md": "1ae807f5ebe8b8f623d63b7573da5e2b0fe675d62d7f6bde90ccc46b19fe39a8"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "sim.dcsctl",
+      "version": "1.0.0",
+      "title": "Windows test profile and manual handoff",
+      "core_api": ">=2,<3",
+      "provides": [
+        "host.dcsctl"
+      ],
+      "requires": [],
+      "optional": [
+        "live.session"
+      ],
+      "effects": [
+        "process.start",
+        "process.restart",
+        "profile.write",
+        "workspace.write",
+        "screenshot.write"
+      ],
+      "resources": [
+        {
+          "kind": "process",
+          "teardown": "owned_child_only"
+        },
+        {
+          "kind": "profile",
+          "scope": "selected_test_profile"
+        }
+      ],
+      "external": [
+        "dcsctl 0.3.2 d72156e",
+        "Windows GameGUI hook"
+      ],
+      "entrypoints": [
+        {
+          "kind": "runtime",
+          "file": "plugin.py",
+          "api": 1
+        }
+      ],
+      "files": [
+        "plugin.py"
+      ],
+      "skills": [],
+      "examples": [
+        "README.md"
+      ],
+      "license": "Apache-2.0",
+      "source": "DCS-Harness-Addons/sim.dcsctl",
+      "upstream": {
+        "repo": "https://github.com/Rolln-dev/dcsctl-public",
+        "commit": "d72156e8c960b097305ef98fa03199dcbef0ef9e",
+        "version": "0.3.2",
+        "license": "MIT",
+        "dependency_lock": "player-managed executable and matching GameGUI hook",
+        "checked_operations": [
+          "controller source only"
+        ],
+        "limitations": "Windows and restart behavior await live approval."
+      },
+      "path": "sim.dcsctl",
+      "digest": "52478b8afb9b1d59a1563fdd5b1e448d90b19f38b3f50976273ed098e464a536",
+      "hashes": {
+        "README.md": "866169399f7060a1f26fdc4f1703ed5568eb7fbfce5b5ca0597999ab1764f21b",
+        "addon.json": "e0817b245944bea10e0a8fbffecb74488ee75a1716a2622776cc90d9107d73a0",
+        "plugin.py": "c0d87dae7cafd98f5fdbe8e8bc80c3bc214321c403ccb7bb53cc9dbf01e5ad16"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "training.timer",
+      "version": "1.0.0",
+      "title": "Ordered gate challenge",
+      "core_api": ">=2,<3",
+      "provides": [
+        "game.timer"
+      ],
+      "requires": [
+        "live.lua",
+        "live.f10"
+      ],
+      "optional": [
+        "live.grpc",
+        "voice.srs",
+        "evidence.acmi",
+        "agent.notify"
+      ],
+      "effects": [
+        "mission.write",
+        "f10.write",
+        "workspace.write",
+        "radio.write"
+      ],
+      "resources": [
+        {
+          "kind": "menu",
+          "scope": "group"
+        },
+        {
+          "kind": "mission_script",
+          "teardown": "explicit"
+        }
+      ],
+      "external": [
+        "DCS-gRPC 9bb12cf with Eval",
+        "pydcs c6e16c8 for authoring"
+      ],
+      "entrypoints": [
+        {
+          "kind": "runtime",
+          "file": "plugin.py",
+          "api": 1,
+          "stop": "cleanup"
+        }
+      ],
+      "files": [
+        "build.py",
+        "course.json",
+        "course.lua",
+        "plugin.py"
+      ],
+      "skills": [
+        "skills/timer/SKILL.md"
+      ],
+      "examples": [
+        "README.md"
+      ],
+      "license": "Apache-2.0",
+      "source": "DCS-Harness-Addons/training.timer",
+      "upstream": {
+        "pydcs": {
+          "repo": "https://github.com/pydcs/dcs.git",
+          "commit": "c6e16c862faf8063daff190a2495f3d3f60ad11e",
+          "tree": "0fc4fa67a557c48a81c8dadd7f93bf60dee38c44",
+          "license": "LGPL-3.0-or-later",
+          "role": "author",
+          "runtime": "Python 3.12 / DCS",
+          "lock": "pyproject.toml + setup.py",
+          "limitations": "candidate, live unverified",
+          "supersedes": "e20f328"
+        },
+        "dcs_grpc": {
+          "repo": "https://github.com/DCS-gRPC/rust-server.git",
+          "commit": "9bb12cfb31bd9ccc364f38fa6d835ba6a371a969",
+          "tree": "e9eff232aecb167e82fbf74d36e347c06510b4f1",
+          "license": "AGPL-3.0",
+          "role": "live",
+          "runtime": "Python 3.12 / DCS",
+          "lock": "pyproject.toml + setup.py",
+          "limitations": "candidate, live unverified",
+          "supersedes": null
+        }
+      },
+      "path": "training.timer",
+      "digest": "38f449b71cf7074662aa1f82f973d4eef0921f55f2b7e94ca57f29428720b497",
+      "hashes": {
+        "README.md": "fa6c557ec1446207f23ad42ffa7e4989255b223b0b69b44c6e5b1a68fee557f7",
+        "addon.json": "80df87702b1ef74a8eed061ada58cf0803a5e7107d8bb77aebfde36b24cc0b98",
+        "build.py": "8a5d1fd8d6ceca73606c71779014f3acfa7f0b24498a7c49d2fe2ea896eed63b",
+        "course.json": "4e54e5198ca4f3f30a7bd549bc40bbd968c2d5bec7b2f72e47150dd0221f77d1",
+        "course.lua": "5f3c1147b9b56a12b08073d74c281c704e622bd6bc36ac5b112295ffd3aed9e1",
+        "plugin.py": "7c17f921927967226389c5c60cd9b03edd06948d3bbf91e7278d6fbbad097dd4",
+        "skills/timer/SKILL.md": "d574a61da195b3f38f822b7d1cb60443023181bc90d4c037b16db51d52cc42be"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "voice.srs",
+      "version": "1.0.0",
+      "title": "Short SRS announcements and group text",
+      "core_api": ">=2,<3",
+      "provides": [
+        "voice.srs"
+      ],
+      "requires": [
+        "live.grpc",
+        "live.f10"
+      ],
+      "optional": [],
+      "effects": [
+        "radio.write",
+        "f10.write"
+      ],
+      "resources": [
+        {
+          "kind": "frequency",
+          "scope": "session"
+        }
+      ],
+      "external": [
+        "DCS-gRPC 9bb12cf",
+        "SRS and configured TTS"
+      ],
+      "entrypoints": [
+        {
+          "kind": "runtime",
+          "file": "plugin.py",
+          "api": 1,
+          "stop": "cleanup"
+        }
+      ],
+      "files": [
+        "plugin.py"
+      ],
+      "skills": [
+        "skills/srs/SKILL.md"
+      ],
+      "examples": [
+        "README.md"
+      ],
+      "license": "Apache-2.0",
+      "source": "DCS-Harness-Addons/voice.srs",
+      "upstream": {
+        "dcs_grpc": {
+          "repo": "https://github.com/DCS-gRPC/rust-server.git",
+          "commit": "9bb12cfb31bd9ccc364f38fa6d835ba6a371a969",
+          "tree": "e9eff232aecb167e82fbf74d36e347c06510b4f1",
+          "license": "AGPL-3.0",
+          "role": "live",
+          "runtime": "Python 3.12 / DCS",
+          "lock": "pyproject.toml + setup.py",
+          "limitations": "candidate, live unverified",
+          "supersedes": null
+        }
+      },
+      "path": "voice.srs",
+      "digest": "12d189236b6e922e2e48f053d8625c797bfd4b342d45d476e7d4bdd7361b0225",
+      "hashes": {
+        "README.md": "98c4cc125b6a26ca98c938206ff923e5585b46a5cfa5aef7f39eeb6f8c47b042",
+        "addon.json": "4c2e234d9d5ec03a40986511ef6cfe790297ce9b63ccb57ffa08e3e21d0998ed",
+        "plugin.py": "d377b01bd9dd5f210eb252954970d51dc881e5b675f96445ce47a04d3cf35b99",
+        "skills/srs/SKILL.md": "bc00d482d7acfc2739e0dccc674afd7d34fc20002daf639ebd45afc405dd9669"
+      }
+    }
+  ]
+}

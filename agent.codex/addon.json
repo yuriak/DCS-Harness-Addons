@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "agent.codex",
+  "version": "1.0.0",
+  "title": "Codex interactive DCS inbox",
+  "core_api": ">=2,<3",
+  "provides": [
+    "agent.bridge",
+    "agent.codex"
+  ],
+  "requires": [
+    "agent.notify"
+  ],
+  "external": [
+    "codex-cli 0.180.0 (schema only)",
+    "websockets==15.0.1"
+  ],
+  "entrypoints": [
+    {
+      "kind": "bridge",
+      "file": "bridge.py",
+      "api": 1
+    }
+  ],
+  "effects": [
+    "agent.notify",
+    "session.read"
+  ],
+  "resources": [
+    {
+      "kind": "native_session",
+      "scope": "interactive"
+    }
+  ],
+  "skills": [
+    "skills/connect/SKILL.md"
+  ],
+  "examples": [
+    "README.md"
+  ],
+  "files": [
+    ".codex-plugin/plugin.json",
+    "bridge.py",
+    "requirements.txt",
+    "scripts/local.py",
+    "scripts/pair.py"
+  ],
+  "license": "Apache-2.0",
+  "upstream": {
+    "repo": "https://github.com/openai/codex",
+    "version": "0.180.0",
+    "license": "Apache-2.0, client service terms apply",
+    "dependency_lock": "requirements.txt",
+    "checked_operations": [
+      "local CLI help and generated schema only"
+    ],
+    "limitations": "Requires shared App Server and an authorized main thread. No delivery tested."
+  },
+  "source": "DCS-Harness-Addons/agent.codex"
+}

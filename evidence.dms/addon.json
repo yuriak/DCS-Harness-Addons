@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "evidence.dms",
+  "title": "DMS Tacview evidence",
+  "version": "1.0.0",
+  "core_api": ">=2,<3",
+  "provides": [
+    "evidence.acmi"
+  ],
+  "requires": [
+    "workspace"
+  ],
+  "optional": [],
+  "examples": [
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "entrypoints": [
+    {
+      "kind": "runtime",
+      "file": "plugin.py",
+      "api": 1
+    }
+  ],
+  "effects": [
+    "workspace.write",
+    "process.spawn"
+  ],
+  "external": [
+    "Independent dms-tacview CLI"
+  ],
+  "fallback": "debrief summarize",
+  "upstream": {
+    "repo": "https://github.com/Mooker97/dcs-ai-dynamic-missions",
+    "source_digest": "git:ca26138cc47aeb6c3ec37e3e6b2436b4df9a6672",
+    "commit": "ca26138cc47aeb6c3ec37e3e6b2436b4df9a6672",
+    "license": "Review separately, external install only",
+    "runtime": "Independent dms-tacview CLI",
+    "dependency_lock": "player maintained",
+    "checked_operations": [
+      "CLI source and defaults only"
+    ],
+    "limitations": "Requires centralized offline verification",
+    "supersedes": null,
+    "cli_sha256": "3da325cc1b44c683ed6a55882bfec5d08e19e2a3092c1c8b28d855a40e58ddbb"
+  },
+  "files": [
+    "plugin.py"
+  ],
+  "source": "DCS-Harness-Addons/evidence.dms"
+}

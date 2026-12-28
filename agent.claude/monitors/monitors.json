@@ -1,0 +1,8 @@
+[
+  {
+    "name": "dcs-inbox",
+    "command": "\"${DCS_BRIDGE_PYTHON}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/client.py\" native_notification",
+    "description": "Fixed in-session DCS inbox reminders",
+    "when": "always"
+  }
+]

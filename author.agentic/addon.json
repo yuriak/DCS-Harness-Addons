@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "author.agentic",
+  "title": "Agentic strict mission compiler",
+  "version": "1.0.0",
+  "core_api": ">=2,<3",
+  "provides": [
+    "mission.compile"
+  ],
+  "requires": [
+    "mission.inspect"
+  ],
+  "optional": [],
+  "examples": [
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "entrypoints": [
+    {
+      "kind": "runtime",
+      "file": "plugin.py",
+      "api": 1
+    }
+  ],
+  "effects": [
+    "workspace.write",
+    "process.spawn"
+  ],
+  "external": [
+    "Python 3.12 plus the separate compiler environment"
+  ],
+  "fallback": "mission create",
+  "upstream": {
+    "repo": "https://github.com/Gesso64/DCS-Agentic-Mission-Editor",
+    "source_digest": "git:fea296ab99698ff5ab0461cce3b13296d09fe7a4",
+    "commit": "fea296ab99698ff5ab0461cce3b13296d09fe7a4",
+    "license": "MIT",
+    "runtime": "Python 3.12 plus the separate compiler environment",
+    "dependency_lock": "requirements.txt",
+    "checked_operations": [
+      "source inspection only"
+    ],
+    "limitations": "Requires centralized offline verification",
+    "supersedes": null
+  },
+  "files": [
+    "mission.json",
+    "plugin.py",
+    "requirements.txt",
+    "schema-index.json"
+  ],
+  "source": "DCS-Harness-Addons/author.agentic"
+}

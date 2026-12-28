@@ -1,0 +1,1 @@
+{"schema_version":"0.2.0","root":"dcs_agentic.schemas.MissionSpec","flight":"dcs_agentic.schemas.flight.FlightGroup","position":"dcs_agentic.schemas.primitives.Position","discover":"schema","sample":"mission.json","altitude":"m","speed":"km/h","position_units":"m"}
