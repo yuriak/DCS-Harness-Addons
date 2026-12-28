@@ -27,7 +27,7 @@ after resume. Each guarded request needs a unique operation ID.
 
 ```sh
 python tools/src/py/dcs_harness.py --args-json '{"units":["Harbor One"],"expect":{"theatre":"Caucasus"}}' session attach
-python tools/src/py/dcs_harness.py --args-json '{"session_epoch":"CURRENT","generation":1,"resident_instance_id":"RESIDENT"}' control resume
+python tools/src/py/dcs_harness.py --args-json '{"session_epoch":"CURRENT","generation":1,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT"}' control resume
 python tools/src/py/dcs_harness.py --args-json '{"id":"game.director","command":"open","guard":{"session_epoch":"CURRENT","generation":2,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","operation_id":"harbor-01"}}' addons run
 ```
 
@@ -41,7 +41,7 @@ python tools/src/py/dcs_harness.py --args-json '{"id":"game.director","command":
    takeover. No LLM decision is required for takeover.
 3. Use command observe in the last example with a fresh operation ID. Inputs are
    recorded by their session-qualified IDs before acknowledgement. The latest
-   request expires after 300 simulation seconds. Reconsider the approach geometry,
+   request expires at 300 real seconds from its original arrival or after 300 simulation seconds, whichever comes first. Reconsider the approach geometry,
    player situation and schedule. Declining to intervene is valid.
 4. For a fresh invitation, choose activate with `"args":{"input_id":"42:2"}`,
    replacing that example with the actual invitation. Observe again. Require the
@@ -57,11 +57,30 @@ python tools/src/py/dcs_harness.py --args-json '{"id":"game.director","command":
 6. Run report, then stop with a fresh guard. Reports and run state remain under
    `runtime/v2/workspace/game.director/default/`. The latest 64 samples and
    100 choices are retained. Stopping releases the liaison menu and records any
-   committed aircraft. DCS still owns its consequences. Disable with
-   `--args-json '{"id":"game.director"}' addons disable` to release the lease.
+   committed aircraft. DCS still owns its consequences. To release the lease and instance root, call `addons disable` with
+   `{"id":"game.director","guard":{...}}` using the same fields as open
+   and a fresh operation ID.
 
 A new mission needs fresh attachment, authorization and menu setup. Do not replay a
 prior choice. For an upgrade, disable first, edit scenario.json in a source copy,
 regenerate the candidate, link with `replace:true` and review the new digest.
 For a different implementation, use native GroupService.GetUnits and Activate plus
 a separately authorized controller Start command. Check observed behavior again.
+
+## Pause and return
+
+Control pause suspends automation. It retains this instance's menu, probe budget
+and reservations. It does not freeze DCS. Read control status, verify the same
+session, original slot and current identities, then explicitly resume with those
+identities. Renew the guard before another observation. A missing or stale guard
+blocks writes. Never reuse an earlier invitation, including one clicked while
+paused, even if model time did not advance. The menu uses the committed events
+boundary at open and the new boundary at resume. A missing boundary on resume,
+an invalid arrival time or lost host state blocks approval. Ask for a new click
+after recovery. A hold supersedes an invite and handoff remains final.
+
+A new F10 subscription without a cursor starts now. An explicit
+`"cursor":{"after_id":0}` requests historical review. It grants no action.
+A new binding does not create a new invitation. Check the actual input ID,
+the current menu and authorization independently. Input ACK records receipt
+by this instance. It does not acknowledge any connected inbox item.

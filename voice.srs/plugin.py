@@ -8,6 +8,7 @@ from xml.sax.saxutils import escape
 
 PLUGIN_NAME = "voice.srs"
 PLUGIN_API_VERSION = 1
+PAUSE_SAFE = True
 SERVICE = "dcs.srs.v0.SrsService"
 _condition = threading.Condition()
 _queues = {}
@@ -44,10 +45,10 @@ def cleanup(host):
         _condition.notify_all()
 
 
-def _check(host, epoch, key, deadline):
+def _check(host, epoch, generation, key, deadline):
     if epoch is None or host.epoch != epoch:
         host.fail("STALE_SESSION", "Session changed. Recheck the listener.")
-    if key in _cancelled or host.muted:
+    if key in _cancelled or host.muted or host.paused or host.generation != generation:
         host.fail("WRITE_REVOKED", "Voice is muted or this instance was revoked.")
     if time.monotonic() >= deadline:
         host.fail("EXPIRED", "Queued transmission expired.")
@@ -56,6 +57,7 @@ def _check(host, epoch, key, deadline):
 @contextmanager
 def _lane(host, hz):
     epoch, key, deadline = host.epoch, object(), time.monotonic() + 12
+    generation = host.generation
     lane = epoch, hz
     with _condition:
         if sum(map(len, _queues.values())) >= 32:
@@ -65,10 +67,10 @@ def _lane(host, hz):
     try:
         with _condition:
             while queue[0][0] is not key:
-                _check(host, epoch, key, deadline)
+                _check(host, epoch, generation, key, deadline)
                 _condition.wait(0.1)
-        _check(host, epoch, key, deadline)
-        yield lambda: _check(host, epoch, key, deadline)
+        _check(host, epoch, generation, key, deadline)
+        yield lambda: _check(host, epoch, generation, key, deadline)
     finally:
         with _condition:
             queue.remove((key, host.owner))

@@ -8,7 +8,17 @@ local unit = {
   getName=function() return "Lead" end
 }
 Unit={getByName=function(n) assert(n=="Lead") return unit end}
-trigger={action={outTextForGroup=function(id) assert(id==5) end}}
+local flags, finishes = {}, 0
+trigger={action={
+  outTextForGroup=function(id,message)
+    assert(id==5)
+    if message:match("^Finish") then finishes=finishes+1 end
+  end,
+  setUserFlag=function(flag,n)
+    assert(flag=="fixture")
+    table.insert(flags,n)
+  end
+}}
 timer={
   getTime=function() return now end,
   scheduleFunction=function(fn) scheduled=fn return 1 end,
@@ -23,7 +33,7 @@ missionCommands={
   addCommandForGroup=function(id,label,path,fn) assert(id==5 and path[1]=="DCS-Harness") commands[label]=fn return {label} end,
   removeItemForGroup=function(id,path) assert(id==5) commands[path[1]]=nil end
 }
-config={unit="Lead",group="Course",aircraft="Su-25T",gates={
+config={flag="fixture",installation="offline",unit="Lead",group="Course",aircraft="Su-25T",gates={
   {x=5,z=0,radius=1,low=80,high=120},
   {x=10,z=0,radius=1,low=80,high=120}
 }}
@@ -42,7 +52,10 @@ local function start()
 end
 assert(state.state=="ready")
 start()
+commands["Start timing"]() -- duplicate click while running
+assert(state.round==1)
 move(0,0,0) -- paused simulation
+assert(state.current.started==now and #state.current.splits==0)
 move(6.5,0,.1) -- pass gate 1 between observations
 move(3,0,.1)
 move(6,0,.1)
@@ -50,6 +63,19 @@ assert(#state.current.splits==1)
 move(12,0,.1)
 assert(state.state=="finished")
 assert(math.abs(state.history[1].seconds-0.35)<1e-6)
+assert(flags[1]==1 and #flags==1 and finishes==1)
+if arg[2]=="readback" then
+  commands["End challenge"]()
+  local saved=_G[key].read()
+  local r=saved.history[1]
+  assert(saved.ended and not listener and not scheduled and not next(commands))
+  assert(flags[2]==0 and #flags==2 and finishes==1 and #saved.history==1)
+  print(string.format('{"state":"%s","ended":true,"installation":"%s","group_id":%d,"history":[{"round":%d,"reason":"%s","seconds":%.8f,"splits":[%.8f,%.8f],"ended":%.8f}]}',
+    saved.state,saved.installation,saved.group_id,r.round,r.reason,r.seconds,r.splits[1],r.splits[2],r.ended))
+  _G[key].stop()
+  assert(not _G[key])
+  return
+end
 start()
 move(5,0,.1,200)
 move(10,0,.1)
@@ -69,7 +95,7 @@ start()
 commands["Cancel timing"]()
 assert(state.state=="cancelled")
 for i=1,17 do start() commands["Cancel timing"]() end
-assert(#state.history==16 and state.missed==7)
+assert(#state.history==16 and state.missed==7 and #flags==1 and finishes==1)
 commands["End challenge"]()
 assert(_G[key].read().ended and not listener and not scheduled and not next(commands))
 _G[key].stop()

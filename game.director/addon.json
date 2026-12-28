@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "game.director",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Harbor liaison and dynamic directing",
   "core_api": ">=2,<3",
   "provides": [

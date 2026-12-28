@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "author.sortie",
   "title": "Sortie offline weather editor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "core_api": ">=2,<3",
   "provides": [
     "mission.weather"
@@ -38,9 +38,13 @@
     "runtime": "Node 24 with upstream package-lock.json and Python 3.12 MCP SDK",
     "dependency_lock": "requirements.txt",
     "checked_operations": [
-      "source inspection only"
+      "probe",
+      "open",
+      "set_weather",
+      "validate",
+      "save_as"
     ],
-    "limitations": "Requires centralized offline verification",
+    "limitations": "Offline checks on generated fixtures only. No simulator or live flight evidence.",
     "supersedes": null
   },
   "files": [

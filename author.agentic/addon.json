@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "author.agentic",
   "title": "Agentic strict mission compiler",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "core_api": ">=2,<3",
   "provides": [
     "mission.compile"
@@ -38,9 +38,12 @@
     "runtime": "Python 3.12 plus the separate compiler environment",
     "dependency_lock": "requirements.txt",
     "checked_operations": [
-      "source inspection only"
+      "probe",
+      "schema",
+      "examples",
+      "strict compile with markers"
     ],
-    "limitations": "Requires centralized offline verification",
+    "limitations": "Offline checks on generated fixtures only. No simulator or live flight evidence.",
     "supersedes": null
   },
   "files": [

@@ -27,7 +27,7 @@ returned by resume and a fresh operation ID for each invocation involving Lua.
 
 ```sh
 python tools/src/py/dcs_harness.py --args-json '{"units":["Course Lead"],"expect":{"theatre":"Caucasus"}}' session attach
-python tools/src/py/dcs_harness.py --args-json '{"session_epoch":"CURRENT","generation":1,"resident_instance_id":"RESIDENT"}' control resume
+python tools/src/py/dcs_harness.py --args-json '{"session_epoch":"CURRENT","generation":1,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT"}' control resume
 python tools/src/py/dcs_harness.py --args-json '{"id":"training.timer","command":"install","guard":{"session_epoch":"CURRENT","generation":2,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","operation_id":"gate-01"}}' addons run
 ```
 
@@ -46,7 +46,9 @@ including split times and termination reasons, into a new timing JSON in the
 instance workspace. The missed counter records older evictions. Capture before
 a mission reload. The local state is mission-scoped. A failed RPC needs read-back
 before any further action. Stop writes a final copy and removes the course.
-Disable with `--args-json '{"id":"training.timer"}' addons disable` to release leases.
+Call `addons disable` with `{"id":"training.timer","guard":{...}}` using the
+same fields as install and a fresh operation ID to remove the remaining instance
+root and release leases. Without live permission, report any required cleanup.
 For an emergency use Core takeover and End challenge. The independent callback
 may survive a lost connection. Reload the mission if cleanup cannot be confirmed.
 
@@ -86,3 +88,41 @@ a new session. Never change the files of a running snapshot.
 
 Open challenge for another author: devise a two-person relay with a missed
 handover, preserving the evidence needed to decide when a result is inconclusive.
+
+## Pausing and recovering
+
+`control pause` suspends automation. The simulator clock and installed course
+remain independent. Only DCS pause freezes the score. Cancel timing and End
+challenge are local player actions. Resume from current control status with
+the same workspace, resident and session and the current generation. Renew the
+guard before read, save, publish or stop. Do not reinstall. A missing or stale
+guard blocks writes including mission Eval. Check round and installation IDs.
+
+The same listener keeps reading the finish flag while automation is paused.
+A muted or paused finish is never pushed automatically on return. The flag
+carries no arrival timestamp, so the first reading after a generation change
+sets a baseline. A finish just before that reading may require manual review.
+Read the retained history and explicitly publish a verified, unsent round
+only if wanted. An unknown submission stays reserved. On takeover use End
+challenge yourself. If the course cannot be confirmed stopped, consider a
+player-controlled reload. Never reauthorize automation merely for cleanup.
+
+## Offline regression
+
+Use an isolated Core development environment with Python 3.12 and Lua 5.1
+on PATH. From this Addons checkout run the following. Set CORE to the reviewed
+Core checkout and OUT to a new private directory name. The cross-module check
+starts a temporary loopback resident on an ephemeral port, exercises the local
+Claude monitor and hooks without credentials or a model, then disconnects and
+reads the result of a local Lua fixture. Simulator calls use test doubles.
+The comparison input is synthetic. No live setup or user missions are used.
+
+```sh
+python -m unittest discover -s tests -p 'test_gameplay*.py' -v
+python tests/gameplay_cross.py "$CORE" "$OUT"
+```
+
+Both commands exit 0 on success. A test or runtime failure exits 1. Check that
+the Lua case ran without a skip and that the cross-module output includes both
+reports. A missing interpreter or occupied output location must be corrected
+before rerunning in another fresh directory.

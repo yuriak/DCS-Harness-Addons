@@ -8,6 +8,7 @@ import uuid
 
 PLUGIN_NAME = "training.timer"
 PLUGIN_API_VERSION = 1
+PAUSE_SAFE = True
 
 
 def _literal(value):
@@ -90,11 +91,15 @@ def _marker(host, command, installation, number):
 
 def _listen(host, installation):
     epoch = host.epoch
+    initial_generation = host.generation
 
     def worker(stop):
         last = 0
+        previous = initial_generation
         delay = 1
         while not stop.wait(delay) and epoch == host.epoch:
+            generation = host.generation
+            muted = host.muted or host.paused
             try:
                 data = host.call(
                     "grpc",
@@ -120,32 +125,52 @@ def _listen(host, installation):
                 delay = min(delay * 2, 15)
                 continue
             number = data.get("value", 0)
-            if (
-                type(number) is not int
-                or number <= last
-                or stop.is_set()
-                or epoch != host.epoch
-            ):
+            if type(number) is not int or number < 0:
+                continue
+            # A flag has no receipt timestamp. First sample after a gap is
+            # a baseline only, even if a finish happened between two polls.
+            suppress = (
+                muted
+                or host.paused
+                or host.muted
+                or previous != generation
+                or generation != host.generation
+            )
+            previous = generation
+            if number <= last or stop.is_set() or epoch != host.epoch:
                 continue
             last = number
+            if suppress:
+                continue
             marker = _marker(host, "publish", installation, number)
             try:
                 marker.touch(exist_ok=False)
             except FileExistsError:
                 continue
-            host.call(
-                "subscriptions",
-                "emit",
-                {
-                    "session_epoch": epoch,
-                    "action": "finish",
-                    "data": {
-                        "round": number,
-                        "source": "mission_flag",
-                        "verify": "read",
+            try:
+                host.call(
+                    "subscriptions",
+                    "emit",
+                    {
+                        "session_epoch": epoch,
+                        "control_generation": generation,
+                        "action": "finish",
+                        "data": {
+                            "round": number,
+                            "source": "mission_flag",
+                            "verify": "read",
+                        },
                     },
-                },
-            )
+                )
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                if (
+                    getattr(code, "value", code) != "WRITE_REVOKED"
+                    or host.epoch != epoch
+                ):
+                    raise
+                # Pause raced the final guard. Do not retry a reserved result.
+                continue
 
     return host.start_background("finish-" + installation, worker)
 
@@ -168,6 +193,8 @@ def cleanup(host, explicit=False):
 def invoke(host, command, args):
     if command == "course":
         return _settings(host)
+    if command in {"install", "stop", "publish", "announce"}:
+        host.require_active()
     if command == "install":
         config = _settings(host)
         host.reserve("timer:" + config["unit"])
@@ -220,6 +247,7 @@ def invoke(host, command, args):
             "COMMAND_NOT_FOUND",
             "Use course, install, read, save, publish, announce or stop.",
         )
+    generation = host.generation
     state = _read(host)
     if command == "read":
         return state
@@ -240,6 +268,10 @@ def invoke(host, command, args):
             "INVALID_ARGUMENT",
             "Check team and tuned frequency in Hz before announcing.",
         )
+    if host.paused or host.muted or host.generation != generation:
+        host.fail(
+            "WRITE_REVOKED", "Recheck the result and control state before publishing."
+        )
     marker = _marker(host, command, state.get("installation"), latest["round"])
     try:
         with marker.open("x", encoding="utf-8") as stream:
@@ -252,6 +284,7 @@ def invoke(host, command, args):
             "emit",
             {
                 "session_epoch": host.epoch,
+                "control_generation": generation,
                 "action": "finish",
                 "data": {"round": latest["round"], "seconds": latest["seconds"]},
             },

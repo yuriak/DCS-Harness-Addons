@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 CAPS = {
     "idle_wake": True,
+    "completion_handoff": True,
     "busy_steer": True,
     "tool_boundary": False,
     "next_turn": False,
@@ -34,6 +35,22 @@ def probe(options):
 
 class Refused(Exception):
     """An explicit RPC error, as distinct from a lost reply."""
+
+    def __init__(self, method=None, error=None):
+        super().__init__(method)
+        error = error or {}
+        self.code = error.get("code")
+        # rust-v0.180.0 turn_processor.rs returns invalid_request, no data,
+        # for this NotSubmitted branch. This alone does not prove completion.
+        self.reason = (
+            "no_active_turn"
+            if method == "turn/steer"
+            and self.code == -32600
+            and error.get("message") == "no active turn to steer"
+            and error.get("data") is None
+            and not set(error) - {"code", "message", "data"}
+            else "explicit_rejection"
+        )
 
 
 class Client:
@@ -64,10 +81,18 @@ class Client:
                     p = reply.get("params", {})
                     self.events[p.get("threadId")] = reply["method"]
                 continue
-            if reply.get("id") != self.sequence:
-                continue
+            if type(reply.get("id")) is not int or reply["id"] != self.sequence:
+                raise ValueError("Uncorrelated response")
             if "error" in reply:
-                raise Refused(method)
+                error = reply["error"]
+                if (
+                    "result" in reply
+                    or not isinstance(error, dict)
+                    or type(error.get("code")) is not int
+                    or not isinstance(error.get("message"), str)
+                ):
+                    raise ValueError("Malformed error")
+                raise Refused(method, error)
             return reply["result"]
         raise TimeoutError("Notification limit exceeded")
 
@@ -128,13 +153,13 @@ def _rpc(ep):
         client = Client(ws)
         client.call(
             "initialize",
-            clientInfo={"name": "dcs_inbox", "title": "DCS Inbox", "version": "1.0.0"},
+            clientInfo={"name": "dcs_inbox", "title": "DCS Inbox", "version": "1.0.1"},
         )
         ws.send(json.dumps({"method": "initialized", "params": {}}))
         yield client
 
 
-def _observe(client, ep):
+def _observe(client, ep, expected=None):
     tid = ep["thread"]
     cursor = None
     for _ in range(8):
@@ -158,21 +183,37 @@ def _observe(client, ep):
     status = thread["status"]
     state = status["type"]
     turn = None
-    if state == "active":
-        if status.get("activeFlags") != []:
-            state = "approval"
-        else:
-            entries = client.call(
-                "thread/turns/list",
-                threadId=tid,
-                sortDirection="desc",
-                limit=1,
-                itemsView="notLoaded",
-            )["data"]
-            if entries and entries[0].get("status") == "inProgress":
-                turn = entries[0]["id"]
+    completed = False
+    if (
+        status.get("activeFlags")
+        or state == "active"
+        and status.get("activeFlags") != []
+    ):
+        state = "approval"
+    elif state == "active" or state == "idle" and expected:
+        entries = client.call(
+            "thread/turns/list",
+            threadId=tid,
+            sortDirection="desc",
+            limit=1,
+            itemsView="notLoaded",
+        )["data"]
+        latest = entries[0] if len(entries) == 1 else {}
+        if state == "active":
+            if (
+                latest.get("status") == "inProgress"
+                and isinstance(latest.get("id"), str)
+                and latest["id"]
+            ):
+                turn = latest["id"]
             else:
                 state = "unknown"
+        else:
+            completed = (
+                latest.get("id") == expected
+                and latest.get("status") == "completed"
+                and latest.get("error") is None
+            )
     elif state != "idle":
         state = "unknown"
     if client.events.get(tid):
@@ -180,6 +221,7 @@ def _observe(client, ep):
     return {
         "state": state,
         "turn": turn,
+        "completed": completed,
         "transport": "app_server",
         "capabilities": CAPS,
         "warning": None
@@ -201,56 +243,98 @@ def bind(options, client_session, workspace):
 
 def heartbeat(ep):
     with _rpc(ep) as client:
-        status = _observe(client, ep)
-        ep["expected"] = status["turn"]
-        return status
+        return _observe(client, ep)
 
 
 def deliver(ep, pointer, method, current):
-    with _rpc(ep) as client:
-        status = _observe(client, ep)
-        tid = ep["thread"]
-        if (
-            method == "native_steer"
-            and status["state"] == "active"
-            and status["turn"] == ep["expected"]
-            and status["turn"]
-        ):
-            params = {
-                "threadId": tid,
-                "expectedTurnId": status["turn"],
-                "input": [{"type": "text", "text": pointer["text"]}],
-            }
-            rpc = "turn/steer"
-        elif method == "native_start" and status["state"] == "idle":
-            params = {
-                "threadId": tid,
-                "input": [],
-                "toolOutput": {
-                    "namespace": "dcs",
-                    "name": "inbox",
-                    "output": pointer["text"],
-                },
-            }
-            rpc = "turn/start"
-        else:
-            return {"attempt": "suppressed", "reason": "turn_changed_or_approval"}
-        if ep["closed"] or not current() or time.time() >= pointer["expires_at"]:
-            return {"attempt": "suppressed", "reason": "revoked"}
-        try:
-            result = client.call(rpc, **params)
-        except Refused:
-            return {"attempt": "failed", "reason": "explicit_rejection"}
-        except Exception:  # noqa: BLE001 - any lost acknowledgement is unknown
-            return {"attempt": "unknown", "reason": "reply_lost"}
-        turn = (
-            result.get("turnId")
-            if rpc == "turn/steer"
-            else result.get("turn", {}).get("id")
+    expected = pointer.get("expected_turn") if method == "native_steer" else None
+    tid = ep["thread"]
+    guarded = pointer.get("handoff") is True
+
+    def valid():
+        return (
+            not ep["closed"]
+            and ep["thread"] == tid
+            and time.time() < pointer["expires_at"]
         )
-        if not turn or rpc == "turn/steer" and turn != status["turn"]:
-            return {"attempt": "unknown", "reason": "response_mismatch"}
-        return {"attempt": "accepted", "turn_id": turn}
+
+    def send(client, operation, **params):
+        permitted = valid() and (
+            current(operation, pointer.get("expected_turn")) if guarded else current()
+        )
+        if not permitted:
+            return {"attempt": "suppressed", "reason": "revoked"}
+        steer = operation == "native_steer"
+        try:
+            response = client.call(
+                "turn/steer" if steer else "turn/start", threadId=tid, **params
+            )
+            turn = (
+                response.get("turnId") if steer else response.get("turn", {}).get("id")
+            )
+            if not isinstance(turn, str) or not turn or steer and turn != expected:
+                return {"attempt": "unknown", "reason": "response_mismatch"}
+            return {"attempt": "accepted", "turn_id": turn}
+        except Refused as error:
+            return {
+                "attempt": "failed",
+                "reason": error.reason,
+                "refusal": error.reason,
+                "code": error.code,
+            }
+        except Exception:  # noqa: BLE001 - after entering the write, never automatically retry
+            return {"attempt": "unknown", "reason": "reply_lost"}
+
+    with _rpc(ep) as client:
+        try:
+            status = _observe(client, ep, expected)
+        except (LookupError, PermissionError) as exc:
+            return {
+                "attempt": "suppressed",
+                "reason": "thread_unloaded"
+                if isinstance(exc, LookupError)
+                else "identity_or_approval",
+            }
+        except Exception:  # noqa: BLE001 - no write has yet been attempted
+            return {"attempt": "suppressed", "reason": "observation_failed"}
+        if method == "native_steer":
+            cause = "not_sent"
+            refusal = {}
+            if expected and status["state"] == "active" and status["turn"] == expected:
+                result = send(
+                    client,
+                    method,
+                    expectedTurnId=expected,
+                    input=[{"type": "text", "text": pointer["text"]}],
+                )
+                if result.get("refusal") != "no_active_turn":
+                    return result
+                cause = result["refusal"]
+                refusal = result
+                try:
+                    status = _observe(client, ep, expected)
+                except Exception:  # noqa: BLE001 - the rejection is conclusive even if observation fails
+                    return dict(refusal, reason="completion_unverified")
+            if status["state"] != "idle" or not status["completed"]:
+                return {
+                    "attempt": refusal.get("attempt", "suppressed"),
+                    "reason": "turn_changed"
+                    if status["state"] == "active"
+                    else "completion_unverified"
+                    if status["state"] == "idle"
+                    else status["state"],
+                    **{k: refusal[k] for k in ("refusal", "code") if k in refusal},
+                }
+            if not guarded or not valid() or not current(cause, expected):
+                return refusal or {"attempt": "suppressed", "reason": "handoff_denied"}
+        elif method != "native_start" or status["state"] != "idle":
+            return {"attempt": "suppressed", "reason": "not_idle"}
+        return send(
+            client,
+            "native_start",
+            input=[],
+            toolOutput={"namespace": "dcs", "name": "inbox", "output": pointer["text"]},
+        )
 
 
 def unbind(ep):

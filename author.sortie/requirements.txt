@@ -1,2 +1,4 @@
 mcp==1.19.0
 jsonschema==4.25.1
+# MCP 1.19 imports eval_type_backport, removed by newer Pydantic releases.
+pydantic==2.12.5

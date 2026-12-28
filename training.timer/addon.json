@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "training.timer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Ordered gate challenge",
   "core_api": ">=2,<3",
   "provides": [

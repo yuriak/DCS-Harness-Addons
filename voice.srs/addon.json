@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "voice.srs",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Short SRS announcements and group text",
   "core_api": ">=2,<3",
   "provides": [

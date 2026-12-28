@@ -8,6 +8,7 @@ from pathlib import Path, PureWindowsPath
 
 PLUGIN_NAME = "sim.dcsctl"
 PLUGIN_API_VERSION = 1
+PAUSE_SAFE = True
 VERSION = "0.3.2"
 RISK = [
     "process launch",
@@ -122,6 +123,7 @@ def invoke(host, command, args):
             "COMMAND_NOT_FOUND",
             "Use probe, profiles, status, wait-log, plan, start, load, screenshot or manual.",
         )
+    generation = host.generation
     cfg = _config(host)
     profile = cfg["profile"]
     if command == "plan":
@@ -191,6 +193,12 @@ def invoke(host, command, args):
                 "INVALID_ARGUMENT",
                 "Choose a unique operation_id for this process or file action.",
             )
+        if host.paused or host.generation != generation:
+            host.fail(
+                "WRITE_REVOKED",
+                "Control changed. Verify the profile before a new action.",
+            )
+        host.require_active()
         host.reserve("dcsctl:" + profile.casefold())
         evidence = host.workspace / ("operation-" + operation + ".json")
         try:
@@ -210,7 +218,9 @@ def invoke(host, command, args):
                 "Check the original operation and profile before any new request.",
             )
     try:
-        output = host.run(argv, cwd=host.workspace, timeout=timeout)
+        output = host.run(
+            argv, cwd=host.workspace, timeout=timeout, managed=command in WRITES
+        )
         data = json.loads(output["stdout"])
     except Exception as exc:
         if getattr(getattr(exc, "code", None), "value", None) in {
@@ -222,6 +232,13 @@ def invoke(host, command, args):
             "EFFECT_UNKNOWN" if command in WRITES else "CAPABILITY_UNAVAILABLE",
             "No verified reply. Check the profile and hook before another request.",
             reason=type(exc).__name__,
+            sent="unknown",
+            retry_safe=False,
+        )
+    if command == "load" and (not data or isinstance(data, str) and not data.strip()):
+        host.fail(
+            "EFFECT_UNKNOWN",
+            "Empty load reply. Inspect status and attach manually before any further action.",
             sent="unknown",
             retry_safe=False,
         )

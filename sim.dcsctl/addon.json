@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "sim.dcsctl",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Windows test profile and manual handoff",
   "core_api": ">=2,<3",
   "provides": [

@@ -1,4 +1,4 @@
-# DCS-Harness-Addons 1.0.0 · candidate
+# DCS-Harness-Addons 1.0.1 · candidate
 
 Independent local content for DCS-Harness Core API 2. Pick one folder from [the index](catalog.json). Every folder has an addon.json and its own README. Retain the [license](LICENSE). External programs, accounts, models, missions and upstream libraries are obtained separately under their own terms. No central registry or automatic update is used.
 
@@ -14,6 +14,8 @@ python3 tools/src/py/dcs_harness.py --args-json '{"id":"examples.weather-remix",
 python3 tools/src/py/dcs_harness.py examples list
 python3 tools/src/py/dcs_harness.py --args-json '{"id":"examples.weather-remix","path":"README.md"}' examples show
 ```
+
+1.0.1 的 11 个包均需按新摘要重新信任。暂停时保留同局有效对象，恢复后使用新代次和操作号。接管后先确认残留，单独授权清理。
 
 先从 Core 根目录指定单包目录并阅读清单。核对来源、权限、依赖和文件，再用计划中对应摘要替换占位符。可执行包使用本机权限。更新前先退出玩法、断开绑定、检查残留并停用，重新导入时指定 replace=true。删除登记不会删除玩家源目录。
 

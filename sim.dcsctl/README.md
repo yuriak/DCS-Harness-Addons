@@ -49,21 +49,27 @@ a capturable window. A log match can be absent if the message preceded the wait.
 ## Authorized test actions
 
 Only the player should set `test_profile` to true for the isolated lab profile.
-After specific approval, use exactly one of these payloads with `--args-json … addons run`.
+Cold startup remains manual. Managed process actions require an attached active
+session. Check session attach, obtain the player's explicit authorization and use
+control resume. Use the returned workspace, resident, epoch and new generation
+in the outer guard. A missing or stale guard, pause or takeover blocks dispatch.
+Read-only status and probe do not need this permission. The operation ID inside
+args protects the local receipt independently. Use one authorized payload with
+`--args-json … addons run`.
 Use a fresh operation ID for each intentional action. Supply the inspected test copy's
 SHA-256 and use an unused PNG filename. Stop if either side of the path mapping is uncertain.
 
 ```json
-{"id":"sim.dcsctl","command":"start","args":{"profile":"lab","operation_id":"start-01","allow_restart_and_config_write":true}}
+{"id":"sim.dcsctl","command":"start","guard":{"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","session_epoch":"CURRENT","generation":2,"operation_id":"dispatch-start-01"},"args":{"profile":"lab","operation_id":"start-01","allow_restart_and_config_write":true}}
 ```
 ```json
-{"id":"sim.dcsctl","command":"load","args":{"profile":"lab","copy":"copy.miz","sha256":"COPY_DIGEST","operation_id":"load-01","allow_restart_and_config_write":true}}
+{"id":"sim.dcsctl","command":"load","guard":{"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","session_epoch":"CURRENT","generation":2,"operation_id":"dispatch-load-01"},"args":{"profile":"lab","copy":"copy.miz","sha256":"COPY_DIGEST","operation_id":"load-01","allow_restart_and_config_write":true}}
 ```
 ```json
-{"id":"sim.dcsctl","command":"screenshot","args":{"profile":"lab","png":"check.png","operation_id":"capture-01"}}
+{"id":"sim.dcsctl","command":"screenshot","guard":{"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","session_epoch":"CURRENT","generation":2,"operation_id":"dispatch-capture-01"},"args":{"profile":"lab","png":"check.png","operation_id":"capture-01"}}
 ```
 
-Missing consent or the wrong profile blocks the process command. For a timeout, check
+Missing consent or the wrong profile blocks the process command. For an empty load reply or timeout, check
 status, the operation receipt and game UI before making any decision. Use manual load
 when blocked. After either path run `session attach` with expected units, check the
 new epoch, mission name, model time, pause flag and live objects. The hook boot ID

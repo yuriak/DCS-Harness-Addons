@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-const mcp = new Server({name:"dcs-inbox",version:"1.0.0"},{
+const mcp = new Server({name:"dcs-inbox",version:"1.0.1"},{
   capabilities:{experimental:{"claude/channel":{}}}
 });
 let worker;

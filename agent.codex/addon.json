@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "agent.codex",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Codex interactive DCS inbox",
   "core_api": ">=2,<3",
   "provides": [
@@ -52,9 +52,9 @@
     "license": "Apache-2.0, client service terms apply",
     "dependency_lock": "requirements.txt",
     "checked_operations": [
-      "local CLI help and generated schema only"
+      "local CLI help, generated schema and scripted local App Server"
     ],
-    "limitations": "Requires shared App Server and an authorized main thread. No delivery tested."
+    "limitations": "Requires shared App Server and an authorized main thread. Live account and native delivery await L06."
   },
   "source": "DCS-Harness-Addons/agent.codex"
 }

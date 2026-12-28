@@ -78,6 +78,7 @@ async def edit(client, cwd, temperature):
     return {
         "saved": True,
         "digest": saved["digest"],
+        "source_digest": opened["sourceDigest"],
         "validation": check,
         "temperature": temperature,
     }
@@ -122,6 +123,7 @@ def invoke(host, command, args):
                 or not output.is_absolute()
                 or output.suffix.lower() != ".miz"
                 or output.exists()
+                or output.is_symlink()
             ):
                 host.fail("RESOURCE_BUSY", "Use absolute paths and a new .miz output.")
             temperature = args["temperature"]
@@ -178,21 +180,43 @@ def invoke(host, command, args):
             "output_digest": report["digest"],
             "expect": {TEMP: temperature},
             "allow": [TEMP],
+            "derived_members": ["theatre"],
             "contract": args.get("contract"),
         }
         candidate = cwd / "result.miz"
+        if report.get("source_digest") != before["output_digest"]:
+            host.fail("RESOURCE_BUSY", "MCP opened a different source.")
+
+        def require_valid(checked, phase):
+            rows = [d for d in checked["differences"] if d["category"] == "semantic"]
+            if (
+                any(
+                    checked["checks"][k] != "pass"
+                    for k in ("archive", "lua", "pydcs", "contract")
+                )
+                or checked["parent_digest"] != query["parent_digest"]
+                or checked["output_digest"] != report["digest"]
+                or checked["unexpected"]
+                or checked["violations"]
+                or checked["changes_requested"] != [TEMP]
+                or len(rows) != 1
+                or rows[0]["path"] != TEMP
+                or type(rows[0]["old"]) not in (float, int)
+                or rows[0]["old"] == temperature
+                or rows[0]["new"] != temperature
+            ):
+                host.fail(
+                    "INVALID_ARGUMENT",
+                    "Expected one verified temperature change.",
+                    phase=phase,
+                    checks=checked["checks"],
+                    differences=checked["differences"][:12],
+                    violations=checked["violations"],
+                    objects=checked["objects"],
+                )
+
         checked = host.call("mission", "verify", {"path": str(candidate), **query})
-        if (
-            any(checked["checks"][k] != "pass" for k in ("archive", "lua", "contract"))
-            or checked["checks"]["pydcs"] == "fail"
-        ):
-            host.fail(
-                "INVALID_ARGUMENT",
-                "Unexpected change or readback failure.",
-                checks=checked["checks"],
-                differences=checked["differences"][:12],
-                violations=checked["violations"],
-            )
+        require_valid(checked, "verify")
         output.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=output.parent) as stage:
             file = Path(stage) / "result.miz"
@@ -202,18 +226,49 @@ def invoke(host, command, args):
                 or hashlib.sha256(file.read_bytes()).hexdigest() != report["digest"]
             ):
                 host.fail("RESOURCE_BUSY", "File changed before publication.")
-            os.link(file, output)
-        receipt = host.call(
-            "mission",
-            "record",
-            {
-                "path": str(output),
-                **query,
-                "tool": PLUGIN_NAME,
-                "version": PIN,
-                "evidence": [report],
-            },
-        )
+            try:
+                os.link(file, output)
+            except FileExistsError:
+                host.fail("RESOURCE_BUSY", "Another writer claimed the output.")
+        try:
+            receipt = host.call(
+                "mission",
+                "record",
+                {
+                    "path": str(output),
+                    **query,
+                    "tool": PLUGIN_NAME,
+                    "version": PIN,
+                    "evidence": [report],
+                },
+            )
+            require_valid(receipt, "record")
+            if (
+                any(
+                    receipt[k] != checked[k]
+                    for k in (
+                        "differences",
+                        "derived_changes",
+                        "invariants",
+                        "members",
+                        "checks",
+                    )
+                )
+                or json.loads(output.with_name(receipt["sidecar"]).read_bytes())
+                != receipt
+                or receipt["evidence"] != [report]
+                or source.read_bytes() != raw
+                or hashlib.sha256(output.read_bytes()).hexdigest() != report["digest"]
+            ):
+                raise ValueError("Preflight, receipt, evidence or file bytes disagree")
+        except Exception as exc:
+            host.fail(
+                "INVALID_ARGUMENT",
+                "Output published but unverified. Preserve it for review.",
+                phase="record",
+                output=str(output),
+                reason=str(exc)[:320],
+            )
         return {"artifact": receipt, "edit": report}
 
 

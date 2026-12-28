@@ -48,7 +48,7 @@ For the same instance, select End assistance, then send
 reason of F10 handoff and, after any attempted intervention, a reminder that
 the aircraft remains under DCS control. A later open returns WRITE_REVOKED.
 Run `{"id":"game.director","command":"report"}` and
-`{"id":"game.director"}` with addons disable. Record missing observations
+a guarded `addons disable` for `game.director` with a fresh operation ID. Record missing observations
 as unknown. If an activation loses its reply, report retains
 `{"actions":{"activate":{"result":"unknown"}}}`. The duplicate is blocked
 even if its caller uses a fresh operation ID. The offline fixture injects

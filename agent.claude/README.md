@@ -1,4 +1,4 @@
-# Claude Code interactive bridge · 1.0.0
+# Claude Code interactive bridge · 1.0.1
 
 Core 2 and Python 3.12 are required. Keep any active client work in a
 dedicated player-selected Claude session. On first setup review the local
@@ -38,6 +38,13 @@ reminder. An idle monitor pushes a native notification. During tool use
 PostToolBatch or PostToolUse gets one reservation and returns additionalContext.
 A long tool or model call can delay this path. A normal Stop returns to idle.
 Permission requests suppress reminders. No hook approves actions.
+
+A pause cancels pending grants, including a monitor pull awaiting confirmation.
+The monitor can keep its binding alive. Resume after a fresh control check.
+Expired or changed bindings need a new pairing. Muting leaves manual claims
+available without replaying earlier reminders on unmute. Takeover and stop
+revoke the session. Check `inbox list` for missed or uncertain deliveries.
+Version 1.0.1 requires review and trust of its new package digest.
 
 ## Optional Channels
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "author.aigle",
   "title": "Aigle archive inspection",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "core_api": ">=2,<3",
   "provides": [
     "mission.archive"
@@ -38,9 +38,10 @@
     "runtime": "Python 3.12 isolated interpreter",
     "dependency_lock": "requirements.txt",
     "checked_operations": [
-      "source inspection only"
+      "probe",
+      "inspect_miz"
     ],
-    "limitations": "Requires centralized offline verification",
+    "limitations": "Offline checks on generated fixtures only. No simulator or live flight evidence.",
     "supersedes": null
   },
   "files": [

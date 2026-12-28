@@ -1,4 +1,4 @@
-# Codex interactive bridge · 1.0.0
+# Codex interactive bridge · 1.0.1
 
 Requires Core 2, Python 3.12 and a shared Codex App Server. The bridge uses
 the existing interactive thread and account. Choose a main thread dedicated
@@ -55,9 +55,26 @@ socket, metadata-only thread/read, thread/loaded/list and thread/turns/list
 with itemsView=notLoaded. Idle sends turn/start with toolOutput. Active sends
 turn/steer with a newly checked expectedTurnId and only the approved fixed
 reminder. Busy permission or input requests, subagents and ambiguous identity
-are refused. Older schemas without these fields require Passive. A refusal
-or lost reply remains in the inbox without automatic resubmission.
-Acceptance only confirms the RPC. Native integration awaits L06.
+are refused. Older schemas without these fields require Passive.
+
+Core can authorize one switch to start during the same delivery if the
+original turn T naturally completed and the main thread is still loaded,
+idle and in the original workspace. T must still be the newest turn. This
+requires busy immediate and idle wake. Either steer has not been sent, or
+the correlated RPC has the exact no-active-turn rejection from the
+[0.180.0 processor](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/app-server/src/request_processors/turn_processor.rs#L1393-L1468)
+and [invalid-request mapping](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/app-server/src/error_code.rs#L3-L18).
+Several unsubmitted conditions share that error. The bridge additionally
+requires one fresh metadata check. Ordinary rejection, uncertain replies,
+interruption, another turn or lost authorization end this attempt. Review
+`inbox list` and claim any still-valid request manually. A race remains
+between observation and native submission. Acceptance confirms only the
+RPC. Real account and client behavior await L06.
+
+Automation pause keeps valid bindings and cancels stale grants. Resume
+requires a fresh control check. No old menu invitation will be pushed.
+Muted reminders are never replayed automatically. Takeover and stop revoke
+the pairing. Version 1.0.1 requires review and trust of its new package digest.
 
 Use Core's operation/connected guide for the subscription and claim sequence.
 To exit, invoke `agent disconnect` with binding_id and generation. For an

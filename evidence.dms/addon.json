@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "evidence.dms",
   "title": "DMS Tacview evidence",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "core_api": ">=2,<3",
   "provides": [
     "evidence.acmi"
@@ -38,9 +38,11 @@
     "runtime": "Independent dms-tacview CLI",
     "dependency_lock": "player maintained",
     "checked_operations": [
-      "CLI source and defaults only"
+      "probe",
+      "summarize --json",
+      "summarize --json --facts"
     ],
-    "limitations": "Requires centralized offline verification",
+    "limitations": "Offline checks on generated fixtures only. No simulator or live flight evidence.",
     "supersedes": null,
     "cli_sha256": "3da325cc1b44c683ed6a55882bfec5d08e19e2a3092c1c8b28d855a40e58ddbb"
   },

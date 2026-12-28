@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "agent.claude",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Claude interactive DCS inbox",
   "core_api": ">=2,<3",
   "provides": [
@@ -57,7 +57,7 @@
     "license": "Claude Code client terms, optional MCP SDK MIT",
     "dependency_lock": "optional @modelcontextprotocol/sdk 1.26.0",
     "checked_operations": [
-      "installed version only"
+      "installed version and simulated hook and monitor pipes"
     ],
     "limitations": "Client policy and native timing unverified."
   },

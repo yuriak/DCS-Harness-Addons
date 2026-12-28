@@ -21,12 +21,19 @@ def emit(auth, method, timeout):
     if row["expires_at"] <= time.time():
         return
     # Re-check lease, approval state and revocation immediately before printing.
-    return request(
-        "agent",
-        "deliver",
-        {**auth, "method": method, "confirm": row["delivery_id"]},
-        timeout=0.35,
-    )
+    try:
+        return request(
+            "agent",
+            "deliver",
+            {**auth, "method": method, "confirm": row["delivery_id"]},
+            timeout=0.35,
+        )
+    except RuntimeError as exc:
+        if str(exc) != "STALE_BINDING":
+            raise
+        # A suspended grant is not permission to print. The next heartbeat
+        # independently terminates a genuinely disconnected monitor.
+        return None
 
 
 def hook(private, info, method):

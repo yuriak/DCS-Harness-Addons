@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "examples.weather-remix",
   "title": "Weather remix and human handoff",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "core_api": ">=2,<3",
   "provides": [
     "example.weather-remix"

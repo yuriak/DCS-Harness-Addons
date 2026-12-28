@@ -32,6 +32,8 @@ class FakeAppServer:
         self.turn = "T"
         self.source = "cli"
         self.failure = None
+        self.finish = "inProgress"
+        self.on_steer = None
 
     def call(self, method, **params):
         self.calls.append((method, params))
@@ -47,7 +49,9 @@ class FakeAppServer:
                 }
             }
         if method == "thread/turns/list":
-            return {"data": [{"id": self.turn, "status": "inProgress"}]}
+            return {"data": [{"id": self.turn, "status": self.finish}]}
+        if method == "turn/steer" and self.on_steer:
+            return self.on_steer()
         if self.failure:
             raise self.failure
         if method == "turn/steer":
@@ -63,7 +67,11 @@ class CodexProtocol(unittest.TestCase):
         self.server = FakeAppServer()
         self.ep = self.mod.bind({"dedicated_thread": True}, "main", ROOT)
         self.mod._rpc = lambda ep: nullcontext(self.server)
-        self.pointer = {"expires_at": time.time() + 30, "text": "[DCS] Inbox b1/d1."}
+        self.pointer = {
+            "expected_turn": "T",
+            "expires_at": time.time() + 30,
+            "text": "[DCS] Inbox b1/d1.",
+        }
         self.mod.heartbeat(self.ep)
 
     def send(self, method="native_steer"):
@@ -100,8 +108,7 @@ class CodexProtocol(unittest.TestCase):
         self.assertEqual(self.send()["attempt"], "suppressed")
         self.assertFalse(any(m.startswith("turn/") for m, _ in self.server.calls))
         self.server.loaded = False
-        with self.assertRaises(LookupError):
-            self.send()
+        self.assertEqual(self.send()["reason"], "thread_unloaded")
 
     def test_reply_lost_or_explicitly_rejected(self):
         self.server.failure = TimeoutError()
@@ -112,12 +119,10 @@ class CodexProtocol(unittest.TestCase):
 
     def test_no_subagent_or_other_workspace(self):
         self.server.source = {"subAgent": {}}
-        with self.assertRaises(PermissionError):
-            self.send()
+        self.assertEqual(self.send()["reason"], "identity_or_approval")
         self.server.source = "cli"
         self.ep["workspace"] = ROOT.parent
-        with self.assertRaises(PermissionError):
-            self.send()
+        self.assertEqual(self.send()["reason"], "identity_or_approval")
 
     def test_client_does_not_answer_approval(self):
         socket = Mock()
@@ -127,6 +132,100 @@ class CodexProtocol(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.mod.Client(socket).call("thread/read", threadId="main")
         self.assertEqual(socket.send.call_count, 1)
+
+    def guarded(self, decision=True):
+        self.steps = []
+
+        def permit(step, turn):
+            self.steps.append((step, turn))
+            return decision or step == "native_steer"
+
+        return self.mod.deliver(
+            self.ep, dict(self.pointer, handoff=True), "native_steer", permit
+        )
+
+    def test_only_exact_correlated_refusal(self):
+        error = {"code": -32600, "message": "no active turn to steer"}
+        for candidate in [
+            error,
+            dict(error, code=-32601),
+            dict(error, data={"other": True}),
+            dict(error, message="no active turn to steer."),
+            dict(error, message="unknown"),
+        ]:
+            with self.subTest(candidate=candidate):
+                socket = Mock()
+                socket.recv.return_value = json.dumps({"id": 1, "error": candidate})
+                with self.assertRaises(self.mod.Refused) as cm:
+                    self.mod.Client(socket).call("turn/steer")
+                self.assertEqual(
+                    cm.exception.reason == "no_active_turn", candidate == error
+                )
+        for response in [
+            {"id": True, "error": error},
+            {"id": 2, "error": error},
+            {"id": 1, "error": error, "result": {}},
+            {"id": 1, "error": {"code": -32600}},
+        ]:
+            socket = Mock()
+            socket.recv.return_value = json.dumps(response)
+            with self.assertRaises(ValueError):
+                self.mod.Client(socket).call("turn/steer")
+
+    def test_refusal_and_bounded_start_failure(self):
+        def refuse():
+            self.server.state = "idle"
+            self.server.finish = "completed"
+            self.server.failure = self.mod.Refused()
+            raise self.mod.Refused(
+                "turn/steer", {"code": -32600, "message": "no active turn to steer"}
+            )
+
+        self.server.on_steer = refuse
+        self.assertEqual(self.guarded()["attempt"], "failed")
+        self.assertEqual(
+            self.steps,
+            [("native_steer", "T"), ("no_active_turn", "T"), ("native_start", "T")],
+        )
+        self.assertEqual(
+            [m for m, _ in self.server.calls if m.startswith("turn/")],
+            ["turn/steer", "turn/start"],
+        )
+        self.assertEqual(sum(m == "thread/read" for m, _ in self.server.calls), 3)
+
+    def test_completed_turn_or_deny(self):
+        self.server.state = "idle"
+        for last, turn, flags, events in [
+            ("interrupted", "T", [], {}),
+            ("failed", "T", [], {}),
+            ("completed", "T2", [], {}),
+            ("completed", "T", ["waitingOnUserInput"], {}),
+            ("completed", "T", [], {"main": "turn/started"}),
+            ("inProgress", "T", [], {}),
+            (None, "T", [], {}),
+        ]:
+            (
+                self.server.finish,
+                self.server.turn,
+                self.server.flags,
+                self.server.events,
+            ) = last, turn, flags, events
+            self.assertEqual(self.guarded()["attempt"], "suppressed")
+            self.assertFalse(self.steps)
+        self.server.finish = "completed"
+        self.assertEqual(self.guarded(False)["attempt"], "suppressed")
+        self.assertEqual(self.steps, [("not_sent", "T")])
+        self.assertEqual(self.guarded()["attempt"], "accepted")
+        self.assertEqual(
+            [m for m, _ in self.server.calls if m.startswith("turn/")], ["turn/start"]
+        )
+
+    def test_wrong_or_missing_turn_never_retried(self):
+        for reply in ({}, {"turnId": "other"}, None, {"turnId": 1}):
+            self.server.on_steer = lambda reply=reply: reply
+            self.assertEqual(self.guarded()["attempt"], "unknown")
+            self.assertEqual(self.steps, [("native_steer", "T")])
+        self.assertNotIn("turn/start", [m for m, _ in self.server.calls])
 
 
 class ClaudeProtocol(unittest.TestCase):
@@ -211,3 +310,17 @@ class ClaudeProtocol(unittest.TestCase):
             "PostToolBatch",
             json.loads((ROOT / "agent.claude/hooks/hooks.json").read_text())["hooks"],
         )
+
+    def test_approval_stop_and_revoked_confirmation(self):
+        self.assertFalse(self.hook("PermissionRequest"))
+        self.assertEqual(self.client.request.call_args.args[2]["state"], "approval")
+        self.client.request.side_effect = [
+            {},
+            {"expires_at": time.time() + 10, "delivery_id": "d"},
+            RuntimeError("STALE_BINDING"),
+        ]
+        self.assertFalse(self.hook("PostToolUse"))
+        self.assertEqual(self.client.request.call_args.args[2]["confirm"], "d")
+        self.client.request.side_effect = None
+        self.assertFalse(self.hook("Stop"))
+        self.assertEqual(self.client.request.call_args.args[2]["state"], "idle")

@@ -43,6 +43,8 @@ A timeout after submission has unknown effect. Inspect events and logs before
 considering further action. Duration, text visibility and hearing are separate evidence.
 A value of 251 Hz is refused. Never paste credentials into a request.
 
-Mute or take over to interrupt waiting work. An in-progress transmission may continue.
+Mute, pause or take over to interrupt waiting work. Resume requires a fresh
+guard. The previous queue cannot regain permission even after a quick resume.
+A missing or stale guard blocks transmission and fallback text. An in-progress transmission may continue.
 Use `--args-json '{"id":"voice.srs"}' addons disable`, then link with `replace:true`
 and review the new digest for upgrades. SRS remains player-owned.

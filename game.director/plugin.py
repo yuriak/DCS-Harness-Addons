@@ -5,10 +5,13 @@ import json
 import math
 import os
 import threading
+import time
 import uuid
+from datetime import UTC, datetime
 
 PLUGIN_NAME = "game.director"
 PLUGIN_API_VERSION = 1
+PAUSE_SAFE = True
 _lock = threading.Lock()
 
 
@@ -106,16 +109,53 @@ def _choice(row):
     return row["choice_id"].rsplit(":", 1)[-1]
 
 
-def _record_inputs(host, path, run):
+def _live_invite(host, run, row, ttl, generation):
+    # Convert wall age once. Only this host may spend the remaining time.
+    boundary = host.input_boundary
+    if boundary is None and run.get("menu_generation") == generation:
+        boundary = run.get("live_after_id")
+    event = row.get("event_id")
+    if (
+        host.paused
+        or generation != host.generation
+        or type(boundary) is not int
+        or type(run.get("live_after_id")) is not int
+        or type(event) is not int
+        or event <= max(boundary, run["live_after_id"])
+        or row["input_id"] != f"{host.epoch}:{event}"
+        or str(row.get("session_id")) != str(host.epoch)
+    ):
+        return None
+    try:
+        received = datetime.fromisoformat(row["received_at"])
+        age = (datetime.now(UTC) - received).total_seconds()
+    except (KeyError, ValueError, TypeError, OverflowError):
+        return None
+    if not 0 <= age < ttl:
+        return None
+    return (row["input_id"], generation, time.monotonic() + ttl - age)
+
+
+def _record_inputs(host, path, run, ttl):
+    generation = host.generation
     rows = _inputs(host)
+    host.require_active()
     known = {row["input_id"] for row in run["requests"]}
     for row in reversed(rows):
         if row["input_id"] not in known:
+            host.state = (
+                _live_invite(host, run, row, ttl, generation)
+                if _choice(row) == "invite"
+                else None
+            )
             run["requests"].append(
                 {
                     "input_id": row["input_id"],
                     "intent": _choice(row),
                     "mission_time": row["mission_time"],
+                    "received_at": row.get("received_at"),
+                    "control_generation": generation,
+                    "eligible_at_observation": host.state is not None,
                 }
             )
         if _choice(row) == "handoff":
@@ -208,6 +248,18 @@ def _summarize(host, config, path, run):
 def _menu(host, config, run, path):
     if run["menu"]:
         return {"already_installed": True}
+    boundary = host.call("events", "boundary", {})
+    if (
+        str(boundary.get("session_id")) != str(host.epoch)
+        or type(boundary.get("after_id")) is not int
+        or boundary["after_id"] < 0
+    ):
+        host.fail(
+            "STALE_SESSION",
+            "Wait for the current event ledger before opening the menu.",
+        )
+    run["live_after_id"] = boundary["after_id"]
+    run["menu_generation"] = host.generation
     host.call(
         "f10",
         "init",
@@ -249,6 +301,10 @@ def _act(host, command, args, config, path, run, sample):
     latest = run["requests"][-1] if run["requests"] else {}
     if (
         not run["menu"]
+        or host.paused
+        or not host.state
+        or host.state[:2] != (latest.get("input_id"), host.generation)
+        or time.monotonic() >= host.state[2]
         or latest.get("intent") != "invite"
         or latest["input_id"] != args.get("input_id")
         or not 0
@@ -285,7 +341,12 @@ def _act(host, command, args, config, path, run, sample):
             "WRITE_REVOKED",
             "Verify activation and the stationary aircraft before startup.",
         )
-    if _inputs(host):
+    if (
+        _inputs(host)
+        or host.paused
+        or host.generation != host.state[1]
+        or time.monotonic() >= host.state[2]
+    ):
         host.fail("WRITE_REVOKED", "New player input arrived. Observe again.")
     actions[command] = {"precondition": sample, "intent": latest, "result": "unknown"}
     _save(
@@ -349,6 +410,8 @@ def invoke(host, command, args):
         )
     try:
         path, run = _state(host)
+        if command != "report":
+            host.require_active()
         if command == "stop":
             return _stop(host, path, run)
         if command == "report":
@@ -366,7 +429,7 @@ def invoke(host, command, args):
             run["probes"] += 1
             _save(path, run)
         else:
-            _record_inputs(host, path, run)
+            _record_inputs(host, path, run, config["request_ttl_seconds"])
             if run["closed"]:
                 return _stop(host, path, run)
         sample = _probe(host, config)

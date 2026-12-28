@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import threading
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +33,9 @@ class Failure(Exception):
 class Host:
     epoch = "42"
     muted = False
+    paused = False
+    generation = 1
+    input_boundary = 0
 
     def __init__(self, directory, package):
         self.owner = package + "/default"
@@ -57,6 +61,10 @@ class Host:
             "t": 20,
         }
 
+    def require_active(self):
+        if self.paused:
+            raise Failure("WRITE_REVOKED")
+
     def reserve(self, key):
         return {"holders": [self.owner]}
 
@@ -65,6 +73,8 @@ class Host:
 
     def call(self, plugin, cmd, args):
         self.calls.append((plugin, cmd, args))
+        if plugin == "events" and cmd == "boundary":
+            return {"session_id": self.epoch, "after_id": 0}
         if plugin == "events":
             return {
                 "events": [
@@ -77,6 +87,10 @@ class Host:
                 return {"result": {"issued": True}}
             return {"result": self.sample}
         if cmd == "recent":
+            for row in self.inputs:
+                row.setdefault("received_at", datetime.now(UTC).isoformat())
+                row.setdefault("event_id", int(row["input_id"].split(":")[1]))
+                row.setdefault("session_id", self.epoch)
             return {"inputs": list(self.inputs)}
         if cmd == "ack":
             self.inputs.clear()
@@ -88,7 +102,9 @@ class Host:
             return {"duration_ms": 1200}
         return {}
 
-    def run(self, argv, cwd, timeout=30, env=None):
+    def run(self, argv, cwd, timeout=30, env=None, managed=False):
+        if managed != bool({"start", "load", "screenshot"}.intersection(argv)):
+            raise AssertionError("Unexpected managed process classification")
         self.executed.append(argv)
         if "--version" in argv:
             data = "dcsctl 0.3.2\r\n"
