@@ -1,36 +1,90 @@
-# DCS-Harness-Addons 1.0.1 · candidate
+# ![DCS-Harness Addons](assets/addons.svg)
 
-Independent local content for DCS-Harness Core API 2. Pick one folder from [the index](catalog.json). Every folder has an addon.json and its own README. Retain the [license](LICENSE). External programs, accounts, models, missions and upstream libraries are obtained separately under their own terms. No central registry or automatic update is used.
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="https://github.com/yuriak/DCS-Harness">DCS-Harness Core</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#all-11-addons">All 11 addons</a> ·
+  <a href="https://github.com/yuriak/DCS-Harness/blob/main/docs/addons.md">Addon SDK</a>
+</p>
 
-## First use · 初次使用
+**Optional tools and flying challenges for DCS World.** Build a mission, fly a timed course or bring a Tacview recording into your debrief. Pick the packages you want and use them from the command line or with a coding agent.
 
-Run in the Core checkout. Replace the folder if this tree is elsewhere. For a single package ZIP use its file path. The complete source distribution must first be unpacked to a new directory. It contains multiple independent packages.
+[DCS-Harness](https://github.com/yuriak/DCS-Harness) provides the CLI, mission inspection and live connection to DCS. This collection adds activities and integrations you can install individually. You decide which packages to trust and when to grant control of a flight.
+
+## Where to start
+
+| Experience | What you can try |
+| --- | --- |
+| **[Gate timer](training.timer/README.md)**<br>Solo training | Take a Su-25T through three invisible gates over the Caucasus. Start from F10, fly the waypoints in order at 2,100–2,700 m MSL and compare split times. Mission Lua keeps score even without an agent. |
+| **[Harbor liaison](game.director/README.md)**<br>Cooperative flying | A courier is waiting at Gudauta. Use F10 to invite the courier, put the request on hold or end assistance. A human or an agent can act on your request. |
+| **[Weather remix](examples.weather-remix/README.md)**<br>Mission editing | Make three temperature variants from one Su-27 mission. Compare each copy with the original and catch accidental changes to the aircraft or startup scripts. |
+
+Both flights include a mission builder. Use Core’s [full profile](https://github.com/yuriak/DCS-Harness#start-offline) to build and fly them. The weather guide is [readable on GitHub](examples.weather-remix/README.md) without any setup.
+
+## Quick start
+
+Try **Weather remix** to learn how packages work. This walkthrough opens the example data locally. You need Git, Python 3.12 or newer, and internet access for setup. You can leave DCS closed and skip the agent account.
+
+### 1. Get Core and Addons
+
+In a POSIX shell such as WSL, start with two sibling checkouts. Already using Core 2.x? Clone only Addons next to Core, keep your existing profile and run step 2 from the Core root. For native Windows setup see the [Core instructions](https://github.com/yuriak/DCS-Harness#start-offline).
 
 ```sh
-python3 tools/src/py/dcs_harness.py --args-json '{"path":"../DCS-Harness-Addons/examples.weather-remix"}' addons inspect
-python3 tools/src/py/dcs_harness.py --args-json '{"path":"../DCS-Harness-Addons/examples.weather-remix"}' addons import
-python3 tools/src/py/dcs_harness.py --args-json '{"id":"examples.weather-remix"}' addons plan
-python3 tools/src/py/dcs_harness.py --args-json '{"id":"examples.weather-remix","trust":"REVIEWED_DIGEST"}' addons enable
-python3 tools/src/py/dcs_harness.py examples list
-python3 tools/src/py/dcs_harness.py --args-json '{"id":"examples.weather-remix","path":"README.md"}' examples show
+git clone https://github.com/yuriak/DCS-Harness.git
+git clone https://github.com/yuriak/DCS-Harness-Addons.git
+cd DCS-Harness
+sh setup.sh --profile offline
 ```
 
-1.0.1 的 11 个包均需按新摘要重新信任。暂停时保留同局有效对象，恢复后使用新代次和操作号。接管后先确认残留，单独授权清理。
+### 2. Inspect one package
 
-先从 Core 根目录指定单包目录并阅读清单。核对来源、权限、依赖和文件，再用计划中对应摘要替换占位符。可执行包使用本机权限。更新前先退出玩法、断开绑定、检查残留并停用，重新导入时指定 replace=true。删除登记不会删除玩家源目录。
+Read the [manifest](examples.weather-remix/addon.json), import a local copy, then review its plan. If you downloaded a source ZIP, unpack it first and point to the individual package folder.
 
-| Start here | Intended use | Fallback |
+```sh
+cli=tools/src/py/dcs_harness.py
+package='{"path":"../DCS-Harness-Addons/examples.weather-remix"}'
+python3 "$cli" --args-json "$package" addons inspect
+python3 "$cli" --args-json "$package" addons import
+python3 "$cli" --args-json '{"id":"examples.weather-remix"}' addons plan
+```
+
+### 3. Enable and explore
+
+Check the source, dependencies and effects in the plan. This example contains only a guide and data. Executable addons run with your local user permissions. If you trust this copy, replace `REVIEWED_DIGEST` with its full `data.packages[0].digest` from the plan.
+
+```sh
+python3 "$cli" --args-json '{"id":"examples.weather-remix","trust":"REVIEWED_DIGEST"}' addons enable
+python3 "$cli" examples list
+python3 "$cli" --args-json '{"id":"examples.weather-remix","path":"variants.json"}' examples show
+```
+
+Look for **13°C, 5°C and 30°C** in `data.text`. To turn the recipe into three new `.miz` files, follow the [weather guide](examples.weather-remix/README.md) with Core’s author profile and Mission Editor or Sortie.
+
+## All 11 addons
+
+Each package links to its setup guide. External clients, tools and services are installed separately.
+
+| Use | Package | What it does |
 | --- | --- | --- |
-| [Weather remix](examples.weather-remix/README.md) | Three local variants and human handoff | Read the guide without executing anything |
-| [Harbor liaison](game.director/README.md) | F10 director and finite reserve | Manual decisions, [decision records](game.director/examples.md) |
-| [Gate challenge](training.timer/README.md) | Independent Lua timer | Local results without an Agent or radio |
-| [Codex](agent.codex/README.md) · [Claude Code](agent.claude/README.md) | Approve fixed reminders in one chosen native client | Passive inbox |
-| [Agentic](author.agentic/README.md) · [Sortie](author.sortie/README.md) · [Aigle-2](author.aigle/README.md) | Strict generation, local weather edits, archive inspection | Core authoring and manual save-as |
-| [dcsctl](sim.dcsctl/README.md) · [SRS](voice.srs/README.md) | Player-managed profile and voice | Manual load and text |
-| [Tacview](evidence.dms/README.md) | File-only DMS extraction | Core factual debrief |
+| Training | [training.timer](training.timer/README.md) | Time a three-gate course and save rounds with splits. |
+| Cooperative play | [game.director](game.director/README.md) | Coordinate an aircraft held in reserve through group F10 menus. |
+| Tutorial | [examples.weather-remix](examples.weather-remix/README.md) | Learn how to review mission changes one field at a time. |
+| Creation | [author.agentic](author.agentic/README.md) | Compile a structured mission spec into a candidate with Agentic. |
+| Editing | [author.sortie](author.sortie/README.md) | Use Sortie to edit weather in a new mission copy. |
+| Inspection | [author.aigle](author.aigle/README.md) | Inspect a mission archive independently with Aigle-2. |
+| Debrief | [evidence.dms](evidence.dms/README.md) | Summarize a local Tacview ACMI recording with DMS. |
+| Radio | [voice.srs](voice.srs/README.md) | Send short announcements through DCS-gRPC and a configured SRS server. |
+| Windows | [sim.dcsctl](sim.dcsctl/README.md) | Manage a dedicated test profile with dcsctl. Loading may restart DCS or change server settings. |
+| Agent | [agent.codex](agent.codex/README.md) | Route approved reminders to a selected Codex thread. |
+| Agent | [agent.claude](agent.claude/README.md) | Deliver reminders to an interactive Claude Code session. |
 
-Each folder can be copied separately. For development use addons link. After changes disable, use import or link with replace=true and reapprove the new plan. Exit with the package's stop or cleanup command, agent disconnect as applicable and addons disable, then addons remove using the same ID. For emergency takeover use Core control takeover first. Check for independent Lua, launched processes and unresolved actions. A manual reload may be needed.
+**Before flying**, review [control and recovery](https://github.com/yuriak/DCS-Harness/blob/main/skills/operation/references/control.md). Takeover revokes Harness automation. An independent mission script or an aircraft already dispatched can continue. Follow the package’s exit steps. If you prefer to check messages yourself, the [Passive inbox](https://github.com/yuriak/DCS-Harness/blob/main/skills/operation/references/connected.md) works without a bridge.
 
-**Adaptation challenge.** Design a short cooperative activity with one shared observer and an optional timed bonus. Choose the evidence and exit conditions yourself. Demonstrate handoff to a new Agent and export a clean package without modifying Core.
+## Build your own
 
-See [compatibility notes](COMPATIBILITY.md) and [changes](CHANGELOG.md). Native client and live simulator behavior await verification.
+Start with the [Addon SDK](https://github.com/yuriak/DCS-Harness/blob/main/docs/addons.md) and the [weather manifest](examples.weather-remix/addon.json). Use `addons link` while developing and `addons pack` to share one package. Document the required software, permissions, expected result and how to stop it. Review the new digest whenever the package changes.
+
+[**1.0.1 candidate**](CHANGELOG.md) · [Core API 2](https://github.com/yuriak/DCS-Harness) · [Package catalog](catalog.json) · [Compatibility notes](COMPATIBILITY.md) · [Apache 2.0](LICENSE)
+
+Live behavior depends on your simulator and client versions. Third-party software and assets retain their own licenses. DCS-Harness is an independent community project unaffiliated with Eagle Dynamics.
