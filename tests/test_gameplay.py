@@ -321,6 +321,22 @@ class Gameplay(unittest.TestCase):
         self.assertEqual(host.calls[1][2]["action"], "finish")
         self.assertEqual(host.calls[1][2]["session_epoch"], "42")
 
+    def test_rebind_training_and_liaison(self):
+        host, module = self.host("training.timer")
+        course = dict(
+            group="Test Flight",
+            unit="Lead",
+            aircraft="UH-1H",
+            gates=[dict(x=0, z=40, radius=60, low=10, high=500)],
+        )
+        self.assertEqual(module.invoke(host, "course", {"course": course}), course)
+        course["gates"] *= 2
+        with self.assertRaises(Failure):
+            module.invoke(host, "course", {"course": course})
+        host, module = self.host("game.director")
+        with self.assertRaises(Failure):
+            module.invoke(host, "open", {"roles": {"player": "A", "reserve": "A"}})
+
     def test_timer_escaped_data(self):
         host, module = self.host("training.timer")
         self.assertEqual(len(module.invoke(host, "course", {})["gates"]), 3)

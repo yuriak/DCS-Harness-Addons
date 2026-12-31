@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "agent.claude",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "title": "Claude interactive DCS inbox",
   "core_api": ">=2,<3",
   "provides": [
@@ -61,5 +61,15 @@
     ],
     "limitations": "Client policy and native timing unverified."
   },
-  "source": "DCS-Harness-Addons/agent.claude"
+  "source": "DCS-Harness-Addons/agent.claude",
+  "discovery": {
+    "keywords": [
+      "连接",
+      "提醒",
+      "通知",
+      "claude"
+    ],
+    "operations": {},
+    "fallback": "inbox wait"
+  }
 }

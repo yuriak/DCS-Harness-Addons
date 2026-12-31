@@ -1,21 +1,22 @@
-# Claude Code interactive bridge · 1.0.1
+# Claude Code interactive bridge · 1.1.0rc1
 
-Core 2 and Python 3.12 are required. Keep any active client work in a
+Integration only for this release. Windows and WSL behavior is unverified. The ordinary Core CLI and passive inbox remain available.
+
+Core 2.1 and Python 3.12 are required. Keep any active client work in a
 dedicated player-selected Claude session. On first setup review the local
 plugin scripts. The launcher starts an interactive terminal only when
 explicitly run by the player. It never starts a headless inference process.
 
 ## Setup and pairing
 
-Run from the Core checkout. Replace ADDONS and the reviewed digest.
+Run from Core 2.1 on WSL with the matching `addons/` checkout. Check the selected source and installed snapshot. Review the plan before approving `use`. The player chooses the dedicated session and explicitly authorizes fixed reminders. Replace the owner below with the exact active instance.
 
 ~~~sh
-python tools/src/py/dcs_harness.py --args-json '{"path":"ADDONS/agent.claude"}' addons link
-python tools/src/py/dcs_harness.py --args-json '{"id":"agent.claude"}' addons plan
-python tools/src/py/dcs_harness.py --args-json '{"id":"agent.claude","trust":"DIGEST"}' addons enable
-python tools/src/py/dcs_harness.py --args-json '{"provider":"agent.claude"}' agent probe
-python tools/src/py/dcs_harness.py session attach
-python ADDONS/agent.claude/scripts/interactive.py --owner game.director/default --approve-fixed-reminders
+sh start.sh addons source
+sh start.sh use agent.claude
+sh start.sh --args-json '{"provider":"agent.claude"}' agent probe
+sh start.sh session attach
+runtime/v2/venv/bin/python addons/agent.claude/scripts/interactive.py --owner OWNER/INSTANCE --approve-fixed-reminders
 ~~~
 
 Use `--resume UUID` for an existing, explicitly selected interactive history.
@@ -44,7 +45,7 @@ The monitor can keep its binding alive. Resume after a fresh control check.
 Expired or changed bindings need a new pairing. Muting leaves manual claims
 available without replaying earlier reminders on unmute. Takeover and stop
 revoke the session. Check `inbox list` for missed or uncertain deliveries.
-Version 1.0.1 requires review and trust of its new package digest.
+Version 1.1.0rc1 requires review and trust of its new package digest.
 
 ## Optional Channels
 
@@ -68,10 +69,10 @@ return to Passive. There is no developer-mode bypass.
 
 ## Lifecycle
 
-The local CLI reports 2.1.220. Hook and monitor support is version-dependent.
+Hook and monitor support depends on the client version.
 Check [monitor configuration](https://code.claude.com/docs/en/plugins/manifest-reference),
 [hooks](https://code.claude.com/docs/en/hooks) and
-[Channels](https://code.claude.com/docs/en/channels-reference) before L07.
+[Channels](https://code.claude.com/docs/en/channels-reference) before relying on native delivery.
 No native delivery or account test was run during development.
 
 Run `agent disconnect` with binding_id and generation before disabling a

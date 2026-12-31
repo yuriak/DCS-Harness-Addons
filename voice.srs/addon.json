@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "voice.srs",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "title": "Short SRS announcements and group text",
   "core_api": ">=2,<3",
   "provides": [
@@ -57,5 +57,24 @@
       "limitations": "candidate, live unverified",
       "supersedes": null
     }
+  },
+  "discovery": {
+    "keywords": [
+      "语音",
+      "播报",
+      "通信",
+      "无线电",
+      "radio",
+      "tts"
+    ],
+    "operations": {
+      "probe": [],
+      "clients": [],
+      "say": [
+        "frequency",
+        "text"
+      ]
+    },
+    "fallback": "f10 send"
   }
 }

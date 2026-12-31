@@ -1,45 +1,33 @@
-# Harbor liaison
+# Dynamic directing and reserve coordination · 动态导演与待命编组
 
-Core 2.x, DCS-gRPC 9bb12cf, mission Eval, group F10 and the event collector.
-A short cooperative directing example. A player can invite one cold courier aircraft,
-hold it, or take the flight back. Use a player-selected Agent for judgment or make
-the decisions manually. The package never generates extra aircraft.
+Read the [directing skill](skills/directing/SKILL.md) for pacing, observation, pilot choices and handoff in any mission. From Core use `sh start.sh addons read game.director` or `.\start.bat addons read game.director`. Reading the skill requires no activation.
 
-## Quick start
+The optional runtime coordinates a request from one player group with a friendly reserve already authored in the flight. It cannot create a new flight. It requires Core 2.1, DCS-gRPC bindings, mission Eval, group F10 and the event collector.
 
-In the Core checkout with the resident running, replace the source path and
-use Python 3.12 with the c6e16c8 pydcs checkout for authoring.
+只想让 Agent 观察飞行、把握节奏或准备复盘时，直接阅读技能即可。确实需要协调待命编组时，先核对己方编组、席位、机型和激活条件。开放菜单与批准派机是两个独立决定。
 
-```sh
-python ../DCS-Harness-Addons/game.director/build.py HarborCandidate.miz
-python tools/src/py/dcs_harness.py --args-json '{"path":"../DCS-Harness-Addons/game.director"}' addons link
-python tools/src/py/dcs_harness.py --args-json '{"id":"game.director"}' addons plan
-python tools/src/py/dcs_harness.py --args-json '{"id":"game.director","trust":"REVIEWED_DIGEST"}' addons enable
-python tools/src/py/dcs_harness.py --args-json '{"id":"game.director","command":"brief"}' addons run
-```
+## Choose the roles
 
-Check the candidate and save a separate ME final. Confirm Gudauta parking and
-side, the Player role, both routes and the courier's late activation, uncontrolled
-flag and cold ramp start. Load the approved final manually and occupy Harbor One.
-Use the returned epoch, resident and generation in the following commands.
-Resume only when the player authorizes control. Recheck the new generation
-after resume. Each guarded request needs a unique operation ID.
+Inspect the mission copy with `mission overview`. Check parking, routes, side, late activation and the reserve's uncontrolled cold start. Verify identities again after the player takes the seat. Check `addons source` and review the plan for `use game.director`. Before opening a menu follow [Core control and recovery](https://github.com/yuriak/DCS-Harness/blob/main/skills/operation/references/control.md).
 
-```sh
-python tools/src/py/dcs_harness.py --args-json '{"units":["Harbor One"],"expect":{"theatre":"Caucasus"}}' session attach
-python tools/src/py/dcs_harness.py --args-json '{"session_epoch":"CURRENT","generation":1,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT"}' control resume
-python tools/src/py/dcs_harness.py --args-json '{"id":"game.director","command":"open","guard":{"session_epoch":"CURRENT","generation":2,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","operation_id":"harbor-01"}}' addons run
-```
+On the first `addons run` request use `id` = `game.director`, `command` = `open` and an `args.roles` object with exactly these six strings.
+
+| Role | Group name | Unit name | Aircraft type |
+| --- | --- | --- | --- |
+| Occupied player slot | `player` | `player_unit` | `player_type` |
+| Friendly reserve | `reserve` | `reserve_unit` | `reserve_type` |
+
+Choose distinct groups and units. The instance keeps the binding. `brief` returns the packaged defaults. Omitting `roles` selects the legacy test configuration. Use a fresh operation ID and current guard for every managed call.
 
 ## One decision at a time
 
 1. Review the open observation. Three initial probes are available. If the player,
    reserve or current session is ambiguous, stop and inspect the final mission.
-2. The pilot uses F10 → Other → DCS-Harness → game.director/default → Harbor liaison.
+2. The pilot uses F10 → Other → DCS-Harness → game.director/default → Flight liaison.
    Invite courier requests support. Keep quiet replaces that intent. End assistance
    requests handoff on the next observation. For an immediate emergency use Core
    takeover. No LLM decision is required for takeover.
-3. Use command observe in the last example with a fresh operation ID. Inputs are
+3. Call `observe` with a fresh operation ID. Inputs are
    recorded by their session-qualified IDs before acknowledgement. The latest
    request expires at 300 real seconds from its original arrival or after 300 simulation seconds, whichever comes first. Reconsider the approach geometry,
    player situation and schedule. Declining to intervene is valid.
@@ -62,9 +50,9 @@ python tools/src/py/dcs_harness.py --args-json '{"id":"game.director","command":
    and a fresh operation ID.
 
 A new mission needs fresh attachment, authorization and menu setup. Do not replay a
-prior choice. For an upgrade, disable first, edit scenario.json in a source copy,
-regenerate the candidate, link with `replace:true` and review the new digest.
-For a different implementation, use native GroupService.GetUnits and Activate plus
+prior choice. To upgrade, clean up and disable first, import the replacement
+and review the new plan.
+For a custom implementation, use native GroupService.GetUnits and Activate plus
 a separately authorized controller Start command. Check observed behavior again.
 
 ## Pause and return

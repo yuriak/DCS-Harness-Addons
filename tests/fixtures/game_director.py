@@ -1,4 +1,4 @@
-"""Author the two-flight demonstration. Use a fresh output path."""
+"""Build a private regression fixture for game.director in an empty output path."""
 
 import json
 import sys
@@ -16,7 +16,7 @@ def build(output):
     if output.suffix.lower() != ".miz" or output.exists():
         raise ValueError("Choose a new .miz candidate.")
     cfg = json.loads(
-        Path(__file__).with_name("scenario.json").read_text(encoding="utf-8")
+        (Path(__file__).resolve().parents[2] / "game.director" / "scenario.json").read_text(encoding="utf-8")
     )
     m = Mission()
     country = m.country("Russia")

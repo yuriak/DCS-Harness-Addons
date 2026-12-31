@@ -1,41 +1,57 @@
-"""Refresh the local distribution index from reviewed files. Pass --core explicitly."""
+"""Build the distribution index without importing Core or executing package code."""
 
-import argparse, json, sys, tempfile
+import argparse
+import hashlib
+import json
 from pathlib import Path
 
 tree = Path(__file__).resolve().parents[1]
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--core", required=True, type=Path)
-parser.add_argument("--check", action="store_true")
-options = parser.parse_args()
-sys.path.insert(0, str(options.core.resolve() / "tools/src/py"))
-from dcs_harness_runtime.packages import read_tree, pack
 
-path = tree / "catalog.json"
-catalog = json.loads(path.read_text(encoding="utf8"))
-packages = []
-with tempfile.TemporaryDirectory() as tmp:
-    for manifest in sorted(tree.glob("*/addon.json")):
-        folder = manifest.parent
-        record = read_tree(folder)[0]
-        assert record["manifest"]["id"] == folder.name
-        archive = Path(tmp) / (folder.name + ".zip")
-        assert pack(folder, archive) == record == read_tree(archive)[0]
-        packages.append(
-            dict(
-                record["manifest"],
-                source=catalog["distribution"] + "/" + folder.name,
-                path=folder.name,
-                digest=record["digest"],
-                hashes=record["hashes"],
-            )
-        )
-        print(folder.name, record["digest"])
-new = dict(catalog, packages=packages)
-if options.check:
-    if new != catalog:
-        raise SystemExit("Catalog does not match the reviewed files")
-else:
-    path.write_text(
-        json.dumps(new, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
+
+def index(file):
+    m = json.loads(file.read_bytes())
+    if m["id"] != file.parent.name:
+        raise ValueError("Manifest directory must match id")
+    names = {
+        "addon.json",
+        *m.get("files", []),
+        *m.get("examples", []),
+        *m.get("skills", []),
+    }
+    hashes = {}
+    for name in sorted(names):
+        path = file.parent / name
+        if not path.resolve().is_relative_to(file.parent) or path.is_symlink():
+            raise ValueError(name)
+        hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    digest = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+    return dict(
+        m,
+        source="DCS-Harness-Addons/" + m["id"],
+        path=m["id"],
+        digest=digest,
+        hashes=hashes,
     )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--core", help="Compatibility argument, no longer needed")
+    parser.add_argument("--check", action="store_true")
+    options = parser.parse_args()
+    path = tree / "catalog.json"
+    old = json.loads(path.read_bytes())
+    expected = dict(
+        old,
+        version="1.1.0rc1",
+        packages=[index(f) for f in sorted(tree.glob("*/addon.json"))],
+    )
+    if options.check:
+        if expected != old:
+            raise SystemExit("Catalog is stale")
+    else:
+        path.write_text(
+            json.dumps(expected, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf8",
+            newline="\n",
+        )

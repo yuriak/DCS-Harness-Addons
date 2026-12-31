@@ -1,13 +1,13 @@
-# Decision records for practice
+# Internal regression cases for the reserve controller
 
 The following traces use synthetic inputs and expected excerpts for Core 2.x,
-DCS-gRPC 9bb12cf and pydcs c6e16c8. They are reproducible scenarios for the
-README procedure. They do not claim live verification. Use a fresh operation ID
+DCS-gRPC 9bb12cf and pydcs c6e16c8. Use these cases with the original test roles and the
+legacy menu labels. They do not claim live verification. Use a fresh operation ID
 and the current guard on every invocation involving Eval, F10 writes or activation.
 
 ## Success exercise
 
-Use HarborCandidate.miz from build.py after player review. Call
+Use a disposable mission from `tests/fixtures/game_director.py` after player review. Call
 `{"id":"game.director","command":"open"}`. Expect a live occupied Harbor One
 and an inactive Courier One. An early unrelated F10 backlog is historical.
 Select Invite courier and call `{"id":"game.director","command":"observe"}`.

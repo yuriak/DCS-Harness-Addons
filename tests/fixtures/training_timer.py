@@ -1,4 +1,4 @@
-"""Author a Caucasus air start with the gate centres as navigation waypoints."""
+"""Build a private regression fixture for training.timer in an empty output path."""
 
 import json
 import math
@@ -17,7 +17,7 @@ def build(output):
     if output.suffix.lower() != ".miz" or output.exists():
         raise ValueError("Choose a new .miz candidate.")
     config = json.loads(
-        Path(__file__).with_name("course.json").read_text(encoding="utf-8")
+        (Path(__file__).resolve().parents[2] / "training.timer" / "course.json").read_text(encoding="utf-8")
     )
     m = Mission()
     s = config["start"]

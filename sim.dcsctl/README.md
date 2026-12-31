@@ -8,13 +8,11 @@ write or back up serverSettings.lua, even without a restart flag.
 
 ## Quick start
 
-From the Core checkout with the resident running, replace the source path and review the exact digest.
+Run these WSL examples from Core 2.1. Use `sh start.sh addons source` to check the selected collection. Review the code and effects before approving `use`. Enter the exact ID to enable or press Enter to cancel. The installed snapshot remains separate from live authorization.
 
 ```sh
-python tools/src/py/dcs_harness.py --args-json '{"path":"../DCS-Harness-Addons/sim.dcsctl"}' addons link
-python tools/src/py/dcs_harness.py --args-json '{"id":"sim.dcsctl"}' addons plan
-python tools/src/py/dcs_harness.py --args-json '{"id":"sim.dcsctl","trust":"REVIEWED_DIGEST"}' addons enable
-python tools/src/py/dcs_harness.py --args-json '{"id":"sim.dcsctl","command":"manual"}' addons run
+sh start.sh use sim.dcsctl
+sh start.sh --args-json '{"id":"sim.dcsctl","command":"manual"}' addons run
 ```
 
 The player must have installed the hook in the chosen profile and started DCS with that
@@ -31,11 +29,11 @@ storage. A shared folder should contain only explicitly approved test copies.
 ```
 
 ```sh
-python tools/src/py/dcs_harness.py --args-json '{"id":"sim.dcsctl","command":"probe"}' addons run
-python tools/src/py/dcs_harness.py --args-json '{"id":"sim.dcsctl","command":"profiles"}' addons run
-python tools/src/py/dcs_harness.py --args-json '{"id":"sim.dcsctl","command":"status"}' addons run
-python tools/src/py/dcs_harness.py --args-json '{"id":"sim.dcsctl","command":"wait-log","args":{"pattern":"mission loaded","seconds":15}}' addons run
-python tools/src/py/dcs_harness.py --args-json '{"id":"sim.dcsctl","command":"plan"}' addons run
+sh start.sh --args-json '{"id":"sim.dcsctl","command":"probe"}' addons run
+sh start.sh --args-json '{"id":"sim.dcsctl","command":"profiles"}' addons run
+sh start.sh --args-json '{"id":"sim.dcsctl","command":"status"}' addons run
+sh start.sh --args-json '{"id":"sim.dcsctl","command":"wait-log","args":{"pattern":"mission loaded","seconds":15}}' addons run
+sh start.sh --args-json '{"id":"sim.dcsctl","command":"plan"}' addons run
 ```
 
 Native equivalents use `dcsctl.exe --version` and

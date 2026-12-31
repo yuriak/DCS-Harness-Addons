@@ -1,47 +1,32 @@
-# Gate timer
+# Timing a route · 自定义航线计时
 
-Core 2.x with DCS-gRPC 9bb12cf, enabled mission Eval and group F10.
-The optional candidate generator uses Python 3.12 and pydcs c6e16c8.
-Each running instance owns its course, its group submenu and one unit lease.
-No external model is involved in scoring.
+Record split times for a player-selected route. The mission checks the aircraft’s position in simulation time. The pilot controls each attempt from the group menu. The extension needs Core 2.1, DCS-gRPC bindings, mission Eval and F10.
 
-## Quick start
+先确认任务中的编组、飞机、路线与计时意愿。判定区在空中不可见。可用组内 F10 的 **Next gate info** 重复查看下一段的网格方位、距离、海拔范围和半径。请先核实地形与高度基准。
 
-From Core run the generator with your authoring interpreter. Set the path to
-the independent checkout. Choose a new output location and keep the original.
+## Bind your own route
 
-```sh
-python ../DCS-Harness-Addons/training.timer/build.py GateCandidate.miz
-python tools/src/py/dcs_harness.py --args-json '{"path":"../DCS-Harness-Addons/training.timer"}' addons link
-python tools/src/py/dcs_harness.py --args-json '{"id":"training.timer"}' addons plan
-python tools/src/py/dcs_harness.py --args-json '{"id":"training.timer","trust":"REVIEWED_DIGEST"}' addons enable
-python tools/src/py/dcs_harness.py --args-json '{"id":"training.timer","command":"course"}' addons run
-```
+Read [the timer skill](skills/timer/SKILL.md) or run `sh start.sh addons read training.timer` from Core. Use `.\start.bat` on Windows. Reading requires no activation. For live use, check `addons source`, review the effects of `use training.timer` and attach to the selected flight.
 
-Inspect the candidate, have the player save a separate final in ME and compare it
-with the candidate. Check the Player slot, three waypoints, altitude, group and unit.
-Load the approved final manually. Occupy Course Lead. Pause while setting up.
-With the resident active run the following. Replace the sample identities with
-**actual** values from attach. Resume only with permission. Use the new generation
-returned by resume and a fresh operation ID for each invocation involving Lua.
+Prepare `args.course` for `addons run` with `id` set to `training.timer` and `command` set to `course`. Supply the same course on `install`. Omitting it selects the built-in regression data.
 
-```sh
-python tools/src/py/dcs_harness.py --args-json '{"units":["Course Lead"],"expect":{"theatre":"Caucasus"}}' session attach
-python tools/src/py/dcs_harness.py --args-json '{"session_epoch":"CURRENT","generation":1,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT"}' control resume
-python tools/src/py/dcs_harness.py --args-json '{"id":"training.timer","command":"install","guard":{"session_epoch":"CURRENT","generation":2,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","operation_id":"gate-01"}}' addons run
-```
+| Field | Value |
+| --- | --- |
+| `group`, `unit`, `aircraft` | Exact group name, unit name and DCS aircraft type from this mission |
+| `gates` | Ordered list of 1–32 checkpoints whose horizontal footprints do not overlap or touch |
+| `x`, `z` per checkpoint | DCS local metres. Mission file y maps to local z. Grid zero points along +x and can differ from a magnetic heading. |
+| `radius` | Horizontal radius in metres, greater than zero and at most 10,000 |
+| `low`, `high` | Lower and upper MSL altitude in metres, within −500 to 30,000. The upper bound must exceed the lower bound. |
 
-Use F10 → Other → DCS-Harness → training.timer/default → Gate timer. Start timing
-outside every gate. Fly north through the three navigation points in order,
-keeping 2100–2700 m MSL. Each gate has a 600 m horizontal radius. Time begins
-on the pilot's start click. Crossing the last cylinder finishes the run. Use
-Cancel timing to abandon a round, then Start timing for a fresh attempt. End
-challenge immediately disables the independent Lua callback and retains results.
+## Start and monitor
+
+Check the validated course against the actual occupied unit. With player permission follow [Core control and recovery](https://github.com/yuriak/DCS-Harness/blob/main/skills/operation/references/control.md). Include the current guard on `install`, using a fresh operation ID. Install once per unit and session. Each instance holds its own submenu and unit lease.
+
+Use **F10 → Other → DCS-Harness → training.timer/default → Gate timer**. The checkpoints are virtual. **Next gate info** repeats bearing, distance, altitude band and radius. Start timing outside all checkpoints. Timing starts on the click. Use **Cancel timing** to retry or **End challenge** to stop the local callback and retain results.
 
 ## Evidence and exit
 
-Replace install in the last command with read, save or stop, using new operation
-IDs. Read after reconnecting to the same session. Save copies up to 16 rounds,
+Use `addons run` with `read`, `save` or `stop` and a fresh guarded operation ID. Read after reconnecting to the same session. Save copies up to 16 rounds,
 including split times and termination reasons, into a new timing JSON in the
 instance workspace. The missed counter records older evictions. Capture before
 a mission reload. The local state is mission-scoped. A failed RPC needs read-back
@@ -57,10 +42,10 @@ installation. Use the current epoch in this sample and attach the binding ID and
 generation only when paired to that same owner.
 
 ```sh
-python tools/src/py/dcs_harness.py --args-json '{"owner":"training.timer/default","source":"emit","session_epoch":"CURRENT","filter":{"action":"finish"}}' subscriptions add
+sh start.sh --args-json '{"owner":"training.timer/default","source":"emit","session_epoch":"CURRENT","filter":{"action":"finish"}}' subscriptions add
 ```
 
-Set `"args":{"notify":true}` on the install request. A resident task then reads
+Keep `args.course` on the install request and add `args.notify` set to `true`. A resident task then reads
 one named user flag each second, with bounded backoff on disconnect. It emits a
 pointer to the latest finish. If multiple rounds finish before a read, inspect the
 history to recover earlier splits. A flag is an untrusted signal. Always read the
@@ -81,13 +66,9 @@ of intended simulation time, a segment test checks horizontal and vertical
 entry together, even when both samples lie outside. Completed gates are ignored.
 Skipping an outstanding gate, a gap over 0.5 s, loss of pilot, crash, death or
 respawn ends the run without a score. A start inside a gate is refused.
-Edit course.json in your own copy, regenerate and verify the flight and gate
-heights. For a replacement plane change aircraft to its exact catalog ID.
-For updates disable, relink with `replace:true`, review the new digest and use
-a new session. Never change the files of a running snapshot.
-
-Open challenge for another author: devise a two-person relay with a missed
-handover, preserving the evidence needed to decide when a result is inconclusive.
+For a new route, validate a new `args.course` and verify its terrain clearance.
+For package upgrades, stop and disable before replacing the installed snapshot.
+Review the new plan. Never edit a running snapshot.
 
 ## Pausing and recovering
 
@@ -106,23 +87,3 @@ Read the retained history and explicitly publish a verified, unsent round
 only if wanted. An unknown submission stays reserved. On takeover use End
 challenge yourself. If the course cannot be confirmed stopped, consider a
 player-controlled reload. Never reauthorize automation merely for cleanup.
-
-## Offline regression
-
-Use an isolated Core development environment with Python 3.12 and Lua 5.1
-on PATH. From this Addons checkout run the following. Set CORE to the reviewed
-Core checkout and OUT to a new private directory name. The cross-module check
-starts a temporary loopback resident on an ephemeral port, exercises the local
-Claude monitor and hooks without credentials or a model, then disconnects and
-reads the result of a local Lua fixture. Simulator calls use test doubles.
-The comparison input is synthetic. No live setup or user missions are used.
-
-```sh
-python -m unittest discover -s tests -p 'test_gameplay*.py' -v
-python tests/gameplay_cross.py "$CORE" "$OUT"
-```
-
-Both commands exit 0 on success. A test or runtime failure exits 1. Check that
-the Lua case ran without a skip and that the cross-module output includes both
-reports. A missing interpreter or occupied output location must be corrected
-before rerunning in another fresh directory.

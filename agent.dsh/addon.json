@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "agent.dsh",
+  "core_api": ">=2,<3",
+  "title": "DSH project skill",
+  "provides": [
+    "agent.dsh"
+  ],
+  "examples": [
+    "README.md"
+  ],
+  "skills": [
+    "skills/dcs-flight/SKILL.md"
+  ],
+  "license": "Apache-2.0",
+  "source": "DCS-Harness-Addons/agent.dsh",
+  "version": "1.1.0rc1",
+  "discovery": {
+    "keywords": [
+      "DSH",
+      "Windows",
+      "WSL",
+      "深度求索",
+      "通知",
+      "连接"
+    ],
+    "operations": {},
+    "fallback": "Passive inbox"
+  }
+}

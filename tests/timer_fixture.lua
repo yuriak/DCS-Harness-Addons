@@ -9,9 +9,11 @@ local unit = {
 }
 Unit={getByName=function(n) assert(n=="Lead") return unit end}
 local flags, finishes = {}, 0
+local cue
 trigger={action={
   outTextForGroup=function(id,message)
     assert(id==5)
+    cue = message
     if message:match("^Finish") then finishes=finishes+1 end
   end,
   setUserFlag=function(flag,n)
@@ -51,6 +53,8 @@ local function start()
   assert(state.state=="running")
 end
 assert(state.state=="ready")
+commands["Next gate info"]()
+assert(cue:match("Virtual gate 1/2") and cue:match("80%-120 m MSL"))
 start()
 commands["Start timing"]() -- duplicate click while running
 assert(state.round==1)

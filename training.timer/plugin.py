@@ -27,9 +27,30 @@ def _literal(value):
     raise ValueError("Unexpected course data.")
 
 
-def _settings(host):
+def _settings(host, custom=None):
     course = json.loads((host.root / "course.json").read_text(encoding="utf-8"))
+    if custom is not None:
+        if (
+            not isinstance(custom, dict)
+            or set(custom) != {"group", "unit", "aircraft", "gates"}
+            or not all(
+                isinstance(custom[k], str) and 0 < len(custom[k]) <= 128
+                for k in ("group", "unit", "aircraft")
+            )
+        ):
+            host.fail("INVALID_ARGUMENT", "Provide group, unit, aircraft and gates.")
+        course = dict(custom)
     gates = course["gates"]
+    if not isinstance(gates, list) or not all(
+        isinstance(g, dict)
+        and set(g) == {"x", "z", "radius", "low", "high"}
+        and all(
+            type(v) in (int, float) and math.isfinite(v) and abs(v) < 1e7
+            for v in g.values()
+        )
+        for g in gates
+    ):
+        host.fail("INVALID_ARGUMENT", "Use finite x,z,radius,low,high in metres.")
     if not 1 <= len(gates) <= 32 or any(
         not (0 < g["radius"] <= 10000 and -500 <= g["low"] < g["high"] <= 30000)
         for g in gates
@@ -192,11 +213,11 @@ def cleanup(host, explicit=False):
 
 def invoke(host, command, args):
     if command == "course":
-        return _settings(host)
+        return _settings(host, args.get("course"))
     if command in {"install", "stop", "publish", "announce"}:
         host.require_active()
     if command == "install":
-        config = _settings(host)
+        config = _settings(host, args.get("course"))
         host.reserve("timer:" + config["unit"])
         prior = _read(host)
         if prior["state"] != "absent":

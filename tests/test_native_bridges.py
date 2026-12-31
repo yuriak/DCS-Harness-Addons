@@ -62,6 +62,25 @@ class FakeAppServer:
 
 
 class CodexProtocol(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "Unix socket links require POSIX")
+    def test_explicit_private_link(self):
+        import socket
+
+        local = module("codex_local", "agent.codex/scripts/local.py")
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            socket.socket(socket.AF_UNIX) as sock,
+        ):
+            root = Path(tmp)
+            target = root / "app"
+            sock.bind(str(target))
+            link = root / "chosen.sock"
+            link.symlink_to(target)
+            self.assertEqual(local.resolve_socket(str(link)), str(target))
+            root.chmod(0o755)
+            with self.assertRaises(PermissionError):
+                local.resolve_socket(str(link))
+
     def setUp(self):
         self.mod = module("codex_transport", "agent.codex/bridge.py")
         self.server = FakeAppServer()

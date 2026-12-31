@@ -7,6 +7,8 @@ description: Direct a live DCS mission or battlefield as a dynamic mission direc
 
 Direct the battle as a live feedback loop. Create meaningful situations, observe what actually happens, and adapt without taking agency away from the player.
 
+Use this guide independently of the optional reserve controller. Read `mission overview` for the planned roles. Establish the session, occupied unit and permitted actions with the Core operation skill. Preserve a quiet flight when requested. An observation request alone permits no menus, messages, launches or other game writes.
+
 ## Operating modes
 
 Maintain one explicit mode and change it when the Human/simulation context
@@ -26,9 +28,9 @@ During LIVE, do not disappear into open-ended source or API archaeology. For a
 technical blocker, use fast status, focused hot/known-issue knowledge, and one
 bounded probe, then return to current battle observation. Before a second deep
 research pass, re-check player state, combat changes, pending F10 input, and
-mission time. As a default directing discipline, refresh material state within
-roughly 30 seconds in active combat and 60 seconds in quiet/transit periods;
-adapt to scenario pace rather than treating these as hard real-time SLAs.
+mission time. Use `watch wait` with a bounded timeout and the same selection
+and cursor on each continuation. Choose the next check from the time available
+to the player. Recheck the current world after a gap or a changed identity.
 
 ## Live loop
 
@@ -91,21 +93,17 @@ Update the next decision from the observed result. Player success, failure, dela
 - Give the player time and information appropriate to the scenario before demanding another response.
 - Use uncertainty honestly; do not claim the world contains facts that have not been observed or established.
 
-## Communicate with the pilot inside DCS
+## Communicate on the agreed channel
 
-If a message is addressed to the pilot rather than the experiment operator,
-deliver it through the in-game F10 capability. Use Human chat for permission,
-Mission Editor work, technical failure, pause/abort coordination, and
-experiment discussion; use in-game text and choices for tasking, warnings,
-intelligence, ROE, acknowledgements, and mission narrative.
+Respect the pilot’s requested level of interruption. Use chat for coordination.
+For approved in-game prompts use a short group message or a repeatable F10 choice.
+Acknowledge the selection after handling it. Re-observe before acting on it.
+A menu request by itself does not grant permission to change the mission.
 
-Prefer player/group scope over mission-wide messages when the intended audience
-is known. Keep dynamic choices bounded and remove them when completed or stale.
-Treat a player selection as a factual input to the next reasoning cycle, not as
-permission to run a pre-scripted branch without re-observing. Acknowledge the
-selection after handling it so pending input remains meaningful. Recreate only
-the menus still needed after a new session; never replay an old directive
-automatically.
+Clean up only the menus and callbacks you own while the grant is valid.
+On takeover, stop pending actions immediately and report independent effects.
+After a new session, establish identity and authorization again. Do not replay
+a selection from a previous flight.
 
 ## Use plausible, finite resources
 

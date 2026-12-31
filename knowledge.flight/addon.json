@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "knowledge.flight",
+  "core_api": ">=2,<3",
+  "title": "Flight design and instruction",
+  "provides": [
+    "knowledge.flight"
+  ],
+  "examples": [
+    "README.md"
+  ],
+  "skills": [
+    "skills/flight-design/SKILL.md"
+  ],
+  "license": "Apache-2.0",
+  "source": "DCS-Harness-Addons/knowledge.flight",
+  "version": "1.1.0rc1",
+  "discovery": {
+    "keywords": [
+      "设计",
+      "导演",
+      "教学",
+      "训练",
+      "复盘",
+      "任务",
+      "节奏",
+      "角色",
+      "instructor",
+      "director",
+      "designer",
+      "coach",
+      "debrief"
+    ],
+    "operations": {},
+    "fallback": "mission overview"
+  }
+}

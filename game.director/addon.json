@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "id": "game.director",
-  "version": "1.0.1",
-  "title": "Harbor liaison and dynamic directing",
+  "version": "1.1.0rc1",
+  "title": "Dynamic directing and reserve coordination",
   "core_api": ">=2,<3",
   "provides": [
     "game.director"
@@ -34,8 +34,7 @@
     }
   ],
   "external": [
-    "DCS-gRPC 9bb12cf with Eval",
-    "pydcs c6e16c8 for authoring"
+    "DCS-gRPC 9bb12cf with Eval"
   ],
   "entrypoints": [
     {
@@ -46,18 +45,15 @@
     }
   ],
   "files": [
-    "build.py",
     "plugin.py",
     "probe.lua",
-    "scenario.json"
+    "scenario.json",
+    "README.md"
   ],
   "skills": [
     "skills/directing/SKILL.md"
   ],
-  "examples": [
-    "README.md",
-    "examples.md"
-  ],
+  "examples": [],
   "license": "Apache-2.0",
   "source": "DCS-Harness-Addons/game.director",
   "upstream": {
@@ -83,5 +79,35 @@
       "limitations": "candidate, live unverified",
       "supersedes": null
     }
+  },
+  "discovery": {
+    "keywords": [
+      "导演",
+      "动态",
+      "协作",
+      "联络",
+      "伴飞",
+      "F10",
+      "待命",
+      "reserve",
+      "director"
+    ],
+    "operations": {
+      "brief": [],
+      "open": [
+        "roles"
+      ],
+      "observe": [],
+      "activate": [
+        "input_id"
+      ],
+      "start": [
+        "input_id"
+      ],
+      "stop": [],
+      "report": []
+    },
+    "fallback": "manual F10 decisions",
+    "exit": "F10 → End assistance. Check the request, stop and disable while authorized. A dispatched aircraft may continue."
   }
 }

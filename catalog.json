@@ -1,13 +1,13 @@
 {
   "distribution": "DCS-Harness-Addons",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "state": "candidate",
   "core_api": ">=2,<3",
   "packages": [
     {
       "schema": 1,
       "id": "agent.claude",
-      "version": "1.0.1",
+      "version": "1.1.0rc1",
       "title": "Claude interactive DCS inbox",
       "core_api": ">=2,<3",
       "provides": [
@@ -68,12 +68,22 @@
         "limitations": "Client policy and native timing unverified."
       },
       "source": "DCS-Harness-Addons/agent.claude",
+      "discovery": {
+        "keywords": [
+          "连接",
+          "提醒",
+          "通知",
+          "claude"
+        ],
+        "operations": {},
+        "fallback": "inbox wait"
+      },
       "path": "agent.claude",
-      "digest": "8a3122e23124ce9c94fa6a178bcb45540e30842fb7cb9030b8701f954f15bc8e",
+      "digest": "9b592bfd1b31c9ede33c3959274de5fda301152dd057168b6c2293d45327019a",
       "hashes": {
         ".claude-plugin/plugin.json": "2524cc021d6ff3ae78940194d10caccd99077e1e4c0635c3891be5f53b907307",
-        "README.md": "145caa5daa1ac6338bb8505c64dd1f36c769763b44678402b788edaecdb555c2",
-        "addon.json": "28a329e58478f599619e94635636d47bed24c68374a80cf874b4e50581005f08",
+        "README.md": "01ae4dec9b6b454634a4e9b1e0c5f679ea3e66f89024d5a8b1596c5e8405b97d",
+        "addon.json": "9493876f80a6c25e3132e36befbb28a149207b4b67a2d03669d9794139d69077",
         "bridge.py": "27666bb9847ea2aaa2f6c9d6ca5f9b0eecc545724a929d512a01cd96f5c55989",
         "hooks/hooks.json": "6e819f033c6b0cfa74ba688b1bd7f6b969e07e4a4ec3b89b1b6f6b5f8a2d963d",
         "monitors/monitors.json": "507cfb05671d5fdbc347b2f44491e5a583fd2496ab004451ad7294de987c196b",
@@ -89,7 +99,7 @@
     {
       "schema": 1,
       "id": "agent.codex",
-      "version": "1.0.1",
+      "version": "1.1.0rc1",
       "title": "Codex interactive DCS inbox",
       "core_api": ">=2,<3",
       "provides": [
@@ -145,24 +155,72 @@
         "limitations": "Requires shared App Server and an authorized main thread. Live account and native delivery await L06."
       },
       "source": "DCS-Harness-Addons/agent.codex",
+      "discovery": {
+        "keywords": [
+          "连接",
+          "提醒",
+          "通知",
+          "唤醒",
+          "codex"
+        ],
+        "operations": {},
+        "fallback": "inbox wait"
+      },
       "path": "agent.codex",
-      "digest": "6be22c03e3f5fe2fc3d39172afd9390fb96eb2d2b606b253118a372f78f83bdb",
+      "digest": "5f7ef3f40046215e8590c0359c545e944d5ea57a3ed5cc2fcb15b96fdb90757d",
       "hashes": {
         ".codex-plugin/plugin.json": "f016bdaf48c342f317faa929e38d4c2fb9bb73d5ba69c544392a3191c2705069",
-        "README.md": "4fca8638b6229f11f024fc17f76c0689fbacde17ad53f9318a663654700bb2e1",
-        "addon.json": "02c983dca1d5cc66c48f900ab96a7b127ef810ea013a549da684b9195f545fd7",
+        "README.md": "8f06c28bd3c3c35b11ced5d3bc966fc6d5d2b765cff0d3784cae1c856ee8c5d0",
+        "addon.json": "c3f48ee649edb4f6df73a7f0a8ae6eea30a7c1d6345a10dbea3f6c7fcde1b6df",
         "bridge.py": "1f9bc1bd0a05b496c18dea9cc831872b95367cec9b2a6a65b1cd4ced0470377b",
         "requirements.txt": "9ec828179a682425537349fb41440b48a47b1ef006b7b3e1d1542566d3ec6943",
-        "scripts/local.py": "c04de4ccae62d28f9f8b895f05ca4a952ce5eaddda371d24c24226f4b6174a9c",
-        "scripts/pair.py": "180311fc7e1a9331e17877915fc90e3941ee898f8f29921b4146307be73c3ef5",
-        "skills/connect/SKILL.md": "d7718e2b5b5fb81898c38e1dad3b1448ccdbcad9c7b0a616e2adb838935adc1b"
+        "scripts/local.py": "fad49ede12f11179b0aaad645f69447482c7e0d091030c4fb40cf7e8513f72fe",
+        "scripts/pair.py": "b450e0c1ad25f887c1dba8257c6b254d81079b117b4b3751797e442d1edf44da",
+        "skills/connect/SKILL.md": "9c80a23d906dbe6c29a69aefbba12c7937db8eb931877f4fb38bb0b413c28e29"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "agent.dsh",
+      "core_api": ">=2,<3",
+      "title": "DSH project skill",
+      "provides": [
+        "agent.dsh"
+      ],
+      "examples": [
+        "README.md"
+      ],
+      "skills": [
+        "skills/dcs-flight/SKILL.md"
+      ],
+      "license": "Apache-2.0",
+      "source": "DCS-Harness-Addons/agent.dsh",
+      "version": "1.1.0rc1",
+      "discovery": {
+        "keywords": [
+          "DSH",
+          "Windows",
+          "WSL",
+          "深度求索",
+          "通知",
+          "连接"
+        ],
+        "operations": {},
+        "fallback": "Passive inbox"
+      },
+      "path": "agent.dsh",
+      "digest": "5430cf21431e5fe0ef4216c0b1a1a0e5f2acb4f373d9a473a859ced5cd329e96",
+      "hashes": {
+        "README.md": "549ae6583d953322ca991c1e96868c11d7f0e7c72aacf79db85ba871c52752bc",
+        "addon.json": "b6b848d6450cc44eb585d51e3489d46cbe21ed1b3ac356e05410d55b80b9d14c",
+        "skills/dcs-flight/SKILL.md": "9c993ba800a47ad2bc5e915133fb1357720a979ed4087d4b92ed135156ebba78"
       }
     },
     {
       "schema": 1,
       "id": "author.agentic",
       "title": "Agentic strict mission compiler",
-      "version": "1.0.1",
+      "version": "1.1.0rc1",
       "core_api": ">=2,<3",
       "provides": [
         "mission.compile"
@@ -213,11 +271,35 @@
         "schema-index.json"
       ],
       "source": "DCS-Harness-Addons/author.agentic",
+      "discovery": {
+        "keywords": [
+          "创作",
+          "生成",
+          "编译",
+          "mission",
+          "generate",
+          "spec"
+        ],
+        "operations": {
+          "probe": [
+            "python"
+          ],
+          "schema": [
+            "python"
+          ],
+          "compile": [
+            "python",
+            "output"
+          ],
+          "examples": []
+        },
+        "fallback": "mission create"
+      },
       "path": "author.agentic",
-      "digest": "968b18b5de6c7699ad0dd484f25a64945f0711c5f72a92990ac8e471cfb325be",
+      "digest": "136e8898cd4c0097caee62a86e9d919df8090096e27c73bfab0a821bc0e175bb",
       "hashes": {
-        "README.md": "63a5e95e67928920413c8f7d9993e2591241b3e06acf622800f62386c5475800",
-        "addon.json": "9e37e5364da3355139d4c06ab6f83c25bec0311a55d8407c44fbc98120c5f8bb",
+        "README.md": "6ec3a16ab60c84631e2aa6bb3cca76ad4ed0d6de4d3ccdc3fcc0d0fc315694b1",
+        "addon.json": "fd12893415e2ef1414c274f9787711dc9cf2c409c643c49ae3daa297cb19c85f",
         "mission.json": "eee8bd32d4d6db5640cf0ababa2dd5613362015e812e6c9ad2e8533dcda273a5",
         "plugin.py": "1e4c93da22c0d50054c9444c68cbb029100c2d85e81daa6447e95b3ef7575b32",
         "requirements.txt": "9d8824a8df477174efca684909bf0287bdaf79c3237f72172ce754b0df4c86a6",
@@ -228,7 +310,7 @@
       "schema": 1,
       "id": "author.aigle",
       "title": "Aigle archive inspection",
-      "version": "1.0.1",
+      "version": "1.1.0rc1",
       "core_api": ">=2,<3",
       "provides": [
         "mission.archive"
@@ -275,11 +357,31 @@
         "requirements.txt"
       ],
       "source": "DCS-Harness-Addons/author.aigle",
+      "discovery": {
+        "keywords": [
+          "读取",
+          "检查",
+          "归档",
+          "独立",
+          "inspect",
+          "archive"
+        ],
+        "operations": {
+          "probe": [
+            "python"
+          ],
+          "inspect": [
+            "python",
+            "path"
+          ]
+        },
+        "fallback": "mission inspect"
+      },
       "path": "author.aigle",
-      "digest": "f336d348713ddaa411baa52aaff06c7fc1f4ca61673a997f001a7127e240c418",
+      "digest": "f2193e6c174c421e20ff0d7b48dec5c206f8ea4eb1f9830428d6d79012bfc292",
       "hashes": {
-        "README.md": "7afac05d447d5d86eb200b4b4264f809a8f345b66f5f424929d57adc5cffd79a",
-        "addon.json": "593669dcdd3833807225243fefa33b9f00fcd797ae6fece334241b05eea64a5b",
+        "README.md": "1aea2b960cfb08171fedb185bf0293bdea92154a22fbc422f801af86945ccc1d",
+        "addon.json": "5633916441bcb26bcc91a75a4a76e499ce9a8ccbae43fe58ab02f637fe086321",
         "plugin.py": "e2bc809473ff92c973e3b609507034b0f481388e855f52d6e2a8a19d77c42338",
         "requirements.txt": "c2b2aa306da905168ec4cc664d88bf6f4a6f4540e6217d17120b28bc9256d1b1"
       }
@@ -288,7 +390,7 @@
       "schema": 1,
       "id": "author.sortie",
       "title": "Sortie offline weather editor",
-      "version": "1.0.1",
+      "version": "1.1.0rc1",
       "core_api": ">=2,<3",
       "provides": [
         "mission.weather"
@@ -339,11 +441,37 @@
         "requirements.txt"
       ],
       "source": "DCS-Harness-Addons/author.sortie",
+      "discovery": {
+        "keywords": [
+          "编辑",
+          "天气",
+          "气温",
+          "修改",
+          "weather",
+          "remix"
+        ],
+        "operations": {
+          "probe": [
+            "python",
+            "node",
+            "server"
+          ],
+          "weather": [
+            "python",
+            "node",
+            "server",
+            "path",
+            "output",
+            "temperature"
+          ]
+        },
+        "fallback": "mission edit"
+      },
       "path": "author.sortie",
-      "digest": "da9ae98b5bed1ed3e76dced5ccca155da36660330564cafb5e2ae3f52d72938e",
+      "digest": "9fba9d65b098c084c33f7d47b0faedbf0f32c562da0a63675084341b7243d529",
       "hashes": {
-        "README.md": "1a3d4bda133a269937e109dab97655a1a45a5d60f990947fe432f46db5387dcb",
-        "addon.json": "2945da0b7534264ec32d77e37ba9a9bb37540d149583b78d633638430a59ab8d",
+        "README.md": "f5e3bbb8066a4c9be0602d83c6d3edd6795c73c0944db98b17fe02157dfb87da",
+        "addon.json": "e06bd81cc769672355982b9819ea4691986e0e3a26638e41ef37fed9a6477498",
         "mcp.json": "605bb6d994563b74f4b3fa9fc150144cb5c6ecbe5e2c177d786f8427d98aa808",
         "plugin.py": "6cde888c0d3bbc890703dd5b7489d7ed0ee758adf3dab34400356a52807eb654",
         "requirements.txt": "6f8cbe205885024ab90f95d5ca3993551b2f274f69a4e2279f9115501cde98e6"
@@ -353,7 +481,7 @@
       "schema": 1,
       "id": "evidence.dms",
       "title": "DMS Tacview evidence",
-      "version": "1.0.1",
+      "version": "1.1.0rc1",
       "core_api": ">=2,<3",
       "provides": [
         "evidence.acmi"
@@ -401,48 +529,38 @@
         "plugin.py"
       ],
       "source": "DCS-Harness-Addons/evidence.dms",
+      "discovery": {
+        "keywords": [
+          "复盘",
+          "战报",
+          "飞行记录",
+          "tacview",
+          "acmi"
+        ],
+        "operations": {
+          "probe": [
+            "executable"
+          ],
+          "summarize": [
+            "executable",
+            "path"
+          ]
+        },
+        "fallback": "debrief summarize"
+      },
       "path": "evidence.dms",
-      "digest": "f37e247dca009bc14c9e6846f719a7f4dd4d0aaa966b704bed96a196d8e049c4",
+      "digest": "6d0214d62a37779e4a3b657f1fffb97fa61dcc0080d3c88df994f0afc89c026b",
       "hashes": {
-        "README.md": "205318448ff589c07546cc5181495459e9a72024a0638d09ef7f980834d3d70c",
-        "addon.json": "5d419fe34986a7c32b4fac4dea7b0e2e66ec3d0600e6108c240fcfa7502bce41",
+        "README.md": "418b51b3093e2ecfd1316eb72515846136ebd8ec8b355049cbbff41a1c6be7b7",
+        "addon.json": "6e00bb338b06fb11cde3ff7714ed91a6b75c6e6d97722ca4cd705d1bc5d17367",
         "plugin.py": "65b8a8a21fe7f19c45a1df1b7d3f37085b68678b8fafb765622c35ab9cc8810c"
       }
     },
     {
       "schema": 1,
-      "id": "examples.weather-remix",
-      "title": "Weather remix and human handoff",
-      "version": "1.0.1",
-      "core_api": ">=2,<3",
-      "provides": [
-        "example.weather-remix"
-      ],
-      "requires": [],
-      "optional": [
-        "mission.weather",
-        "mission.pydcs"
-      ],
-      "examples": [
-        "README.md",
-        "variants.json"
-      ],
-      "license": "Apache-2.0",
-      "files": [],
-      "source": "DCS-Harness-Addons/examples.weather-remix",
-      "path": "examples.weather-remix",
-      "digest": "bd5127dc837ce3cde8eb9a208091c194e92d61b7002b40eb55b68d13470b11f6",
-      "hashes": {
-        "README.md": "190ede37e90a00c276a60ba60bbcf1038d0993ffe86625d022602a97d080411a",
-        "addon.json": "3f4788912b4d93040bd401b7e3dc42a6f07bad9abc491fec8ea79ed52f64ac51",
-        "variants.json": "8c1fb4c58c962e3c0d1ed440d49cec5a3b660b210c54d5beb11523f705eb94cb"
-      }
-    },
-    {
-      "schema": 1,
       "id": "game.director",
-      "version": "1.0.1",
-      "title": "Harbor liaison and dynamic directing",
+      "version": "1.1.0rc1",
+      "title": "Dynamic directing and reserve coordination",
       "core_api": ">=2,<3",
       "provides": [
         "game.director"
@@ -474,8 +592,7 @@
         }
       ],
       "external": [
-        "DCS-gRPC 9bb12cf with Eval",
-        "pydcs c6e16c8 for authoring"
+        "DCS-gRPC 9bb12cf with Eval"
       ],
       "entrypoints": [
         {
@@ -486,18 +603,15 @@
         }
       ],
       "files": [
-        "build.py",
         "plugin.py",
         "probe.lua",
-        "scenario.json"
+        "scenario.json",
+        "README.md"
       ],
       "skills": [
         "skills/directing/SKILL.md"
       ],
-      "examples": [
-        "README.md",
-        "examples.md"
-      ],
+      "examples": [],
       "license": "Apache-2.0",
       "source": "DCS-Harness-Addons/game.director",
       "upstream": {
@@ -524,23 +638,95 @@
           "supersedes": null
         }
       },
+      "discovery": {
+        "keywords": [
+          "导演",
+          "动态",
+          "协作",
+          "联络",
+          "伴飞",
+          "F10",
+          "待命",
+          "reserve",
+          "director"
+        ],
+        "operations": {
+          "brief": [],
+          "open": [
+            "roles"
+          ],
+          "observe": [],
+          "activate": [
+            "input_id"
+          ],
+          "start": [
+            "input_id"
+          ],
+          "stop": [],
+          "report": []
+        },
+        "fallback": "manual F10 decisions",
+        "exit": "F10 → End assistance. Check the request, stop and disable while authorized. A dispatched aircraft may continue."
+      },
       "path": "game.director",
-      "digest": "9ce9e6a9fe62829e22bd99e9720b75bde7b0fa2fb04c3210b04e7f291bd96275",
+      "digest": "5815ff3d48133a55f6d1340fe4d869e6edc425ec7e84402aefe1b62d35f40d7f",
       "hashes": {
-        "README.md": "2a01e518b44e0ac582125765d5f4060fd1d4c88a0d2583ed131b60ee38fd3b49",
-        "addon.json": "3064519e9e4eb5274cab8599aae22a2fe0f0f412d83aad95f0aaf8ed40cda529",
-        "build.py": "baf7589322791fe079128821d71d3eca409c5addfd3c770bfff17bbc66d3aa33",
-        "examples.md": "20959a5e8a04301015b067f8573aaa017d1f0a4daba46c5e09996e1c68e55d75",
-        "plugin.py": "ed1c28a764b99178a0c04a3b8267d24d8249d71a8c3e81810b25622f8fd44a89",
+        "README.md": "bee27250c363bda30c64e7da33ff2b9662756ccface5d7c0e9121c56179bb9f7",
+        "addon.json": "0ee781108097f7404f5038c02ab903ea2ef1793bcc5093f8377b50391a5519db",
+        "plugin.py": "ec66de167d64294cebeca9173a349a75d20b14ce00c5cbc22be700dc25f5d09f",
         "probe.lua": "16e80b8ab6442b7055ac75e6f80ffa5472cc04a01ab4c9fca269b89a52f8a701",
         "scenario.json": "ab08ad19774a907e101adea10df98a7dfbbeeb1bd90c182df5f0129db9f6a7dd",
-        "skills/directing/SKILL.md": "1ae807f5ebe8b8f623d63b7573da5e2b0fe675d62d7f6bde90ccc46b19fe39a8"
+        "skills/directing/SKILL.md": "d625ba7bc42f3fdbeb64837b1ddc618c96fa3a8bd5827756dfd42737dd8c3b70"
+      }
+    },
+    {
+      "schema": 1,
+      "id": "knowledge.flight",
+      "core_api": ">=2,<3",
+      "title": "Flight design and instruction",
+      "provides": [
+        "knowledge.flight"
+      ],
+      "examples": [
+        "README.md"
+      ],
+      "skills": [
+        "skills/flight-design/SKILL.md"
+      ],
+      "license": "Apache-2.0",
+      "source": "DCS-Harness-Addons/knowledge.flight",
+      "version": "1.1.0rc1",
+      "discovery": {
+        "keywords": [
+          "设计",
+          "导演",
+          "教学",
+          "训练",
+          "复盘",
+          "任务",
+          "节奏",
+          "角色",
+          "instructor",
+          "director",
+          "designer",
+          "coach",
+          "debrief"
+        ],
+        "operations": {},
+        "fallback": "mission overview"
+      },
+      "path": "knowledge.flight",
+      "digest": "daf283797ace4fc988bca6f3e70bac61ac3f7bcc2e4bfa282ccc7d1fc5091bdf",
+      "hashes": {
+        "README.md": "d87382b481fcea3221a8ec88191a2e813c579f6f8f66ca6c6cc225e51364983e",
+        "addon.json": "2a5b12614fddfe5b266b76e412fcac64254f536cf46a780d7a65b25b4ed61b9e",
+        "skills/flight-design/SKILL.md": "1396b66e1cb65fb0ed9b41f0e26d7bc014b5ed574ca274f825cbc798d3ad5ed3"
       }
     },
     {
       "schema": 1,
       "id": "sim.dcsctl",
-      "version": "1.0.1",
+      "version": "1.1.0rc1",
       "title": "Windows test profile and manual handoff",
       "core_api": ">=2,<3",
       "provides": [
@@ -598,19 +784,41 @@
         ],
         "limitations": "Windows and restart behavior await live approval."
       },
+      "discovery": {
+        "keywords": [
+          "启动",
+          "加载",
+          "模拟器",
+          "截图",
+          "Windows",
+          "profile"
+        ],
+        "operations": {
+          "manual": [],
+          "probe": [],
+          "profiles": [],
+          "status": [],
+          "plan": [],
+          "start": [],
+          "load": [],
+          "screenshot": [],
+          "wait-log": []
+        },
+        "fallback": "load manually"
+      },
       "path": "sim.dcsctl",
-      "digest": "bdc4353650ef1a9775e61c8131eb05e0d36a95ada8038560efbd0cc739edf698",
+      "digest": "63025d05ef9c9b999be0cafcfca99503b4e8f29f73b23adde5c575d525715fed",
       "hashes": {
-        "README.md": "e312a64b5dcafdc379746936a75dfcaed7d6ce4d86394275f736dc5310a81fdf",
-        "addon.json": "532acc85f382e4974b55440d65d6b7023d15d459f33409622c86ad61549cd838",
+        "README.md": "ceec07410734607fd1bb8ec90386a00e741b55fb00a63cd699d64a6b921e58a8",
+        "addon.json": "162d9b338f62a101b7264e49ecdbb3f94f5fa6e0008c518b6c6f336b0df88f6c",
         "plugin.py": "9864d4a460c094fc01142774017222d892fc840ea8a9afcc1abc0d1a95258a63"
       }
     },
     {
       "schema": 1,
       "id": "training.timer",
-      "version": "1.0.1",
-      "title": "Ordered gate challenge",
+      "version": "1.1.0rc1",
+      "title": "Route timing and split records",
       "core_api": ">=2,<3",
       "provides": [
         "game.timer"
@@ -642,8 +850,7 @@
         }
       ],
       "external": [
-        "DCS-gRPC 9bb12cf with Eval",
-        "pydcs c6e16c8 for authoring"
+        "DCS-gRPC 9bb12cf with Eval"
       ],
       "entrypoints": [
         {
@@ -654,17 +861,15 @@
         }
       ],
       "files": [
-        "build.py",
         "course.json",
         "course.lua",
-        "plugin.py"
+        "plugin.py",
+        "README.md"
       ],
       "skills": [
         "skills/timer/SKILL.md"
       ],
-      "examples": [
-        "README.md"
-      ],
+      "examples": [],
       "license": "Apache-2.0",
       "source": "DCS-Harness-Addons/training.timer",
       "upstream": {
@@ -691,22 +896,52 @@
           "supersedes": null
         }
       },
+      "discovery": {
+        "keywords": [
+          "训练",
+          "飞行",
+          "计时",
+          "成绩",
+          "穿门",
+          "gate",
+          "race"
+        ],
+        "operations": {
+          "course": [
+            "course"
+          ],
+          "install": [
+            "course",
+            "notify"
+          ],
+          "read": [],
+          "save": [],
+          "publish": [
+            "round"
+          ],
+          "announce": [
+            "round"
+          ],
+          "stop": []
+        },
+        "fallback": "save locally",
+        "exit": "F10 → Gate timer → End challenge. Save and stop before disable."
+      },
       "path": "training.timer",
-      "digest": "2fa969a793acd5a61cab95f6c2d35a8b10c563c69ff841077588dcb437835a94",
+      "digest": "bd88985cdef1a48108475fb144b5d9cc50dfe5d78d7056db37ebfa52625a3856",
       "hashes": {
-        "README.md": "831a0d159a02adbb8c4397f5ae47c185b6ac07b04cae6b0f8aafab0459e7694f",
-        "addon.json": "b04356dd30f751c9a935dcfa7f76eda4332c6cdf667afb4337c5842c510da764",
-        "build.py": "8a5d1fd8d6ceca73606c71779014f3acfa7f0b24498a7c49d2fe2ea896eed63b",
+        "README.md": "04cd3f52968ef7acea03798ae1a142c9c5ab65336eb67df49c5a1ae573cb03dc",
+        "addon.json": "1c8ee556a075f60aab9809a121803ec8b88afee698f6dff33b66d89c11409dd6",
         "course.json": "4e54e5198ca4f3f30a7bd549bc40bbd968c2d5bec7b2f72e47150dd0221f77d1",
-        "course.lua": "5f3c1147b9b56a12b08073d74c281c704e622bd6bc36ac5b112295ffd3aed9e1",
-        "plugin.py": "8527e52d0120522936d7ad5b6c0b4dc1b3fbcfe710544233a9ff95da3ddbc533",
-        "skills/timer/SKILL.md": "d574a61da195b3f38f822b7d1cb60443023181bc90d4c037b16db51d52cc42be"
+        "course.lua": "058acb813c6441f91e4f7e0c647e69dd16688d08c8b1b72b5ad53297e5f5c2af",
+        "plugin.py": "0dbfe3e613728ee541615b1ef60852514183fb5697aea68c6f5cc5d44b2ebb82",
+        "skills/timer/SKILL.md": "58d41e6c00be00af016c3f1bec8014e318b4609d020bee394c3f0f5783721bfe"
       }
     },
     {
       "schema": 1,
       "id": "voice.srs",
-      "version": "1.0.1",
+      "version": "1.1.0rc1",
       "title": "Short SRS announcements and group text",
       "core_api": ">=2,<3",
       "provides": [
@@ -763,13 +998,32 @@
           "supersedes": null
         }
       },
+      "discovery": {
+        "keywords": [
+          "语音",
+          "播报",
+          "通信",
+          "无线电",
+          "radio",
+          "tts"
+        ],
+        "operations": {
+          "probe": [],
+          "clients": [],
+          "say": [
+            "frequency",
+            "text"
+          ]
+        },
+        "fallback": "f10 send"
+      },
       "path": "voice.srs",
-      "digest": "4c1d5165c8a78ee0d1ee88cf5361686dd7075427d4e8695ed3786e4359baab88",
+      "digest": "757e06c8e3dc8e97100fdef9b66a6cde2870060c4cdc6fd81dd0f210323d80de",
       "hashes": {
-        "README.md": "f6205da6227692f2aa3884afa8b5ea522270b102cf48bc9221fffa0f80f98214",
-        "addon.json": "0d8f4ceb225cca3e2aad731a4cf2ee8e75061120d1a53a89cac7202754424818",
+        "README.md": "d0d20186e295284e69d2b0317cd4c020ff0ee0102621f3498161f5a9d0d36450",
+        "addon.json": "68a148517566c8cfd663aaad0e72ff4cc1e1d5541450e94b6926b2bc8628b91a",
         "plugin.py": "de6f6ba503c194d8a2733d3b59c662694a4e5051c0a09bd8b23f3854b4d8a5f0",
-        "skills/srs/SKILL.md": "bc00d482d7acfc2739e0dccc674afd7d34fc20002daf639ebd45afc405dd9669"
+        "skills/srs/SKILL.md": "3395f6203ef5ac5cad8712749cfff8476a1aa8b8a15a787413d4c0efe897d5ad"
       }
     }
   ]

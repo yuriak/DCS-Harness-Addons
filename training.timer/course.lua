@@ -58,6 +58,17 @@ local function entry(a, b, gate)
   end
   if lo<=hi then return lo end
 end
+local function guidance()
+  local u,g=pilot()
+  if not u or g~=gid or disabled then return end
+  local p=u:getPoint()
+  local index=current and current.next_gate or 1
+  local gate=config.gates[index]
+  local dx,dz=gate.x-p.x,gate.z-p.z
+  local heading=(math.deg(math.atan2(dz,dx))+360)%360
+  say(string.format("Virtual gate %d/%d | grid %03.0f deg | %.1f km | %.0f-%.0f m MSL | radius %.0f m",
+    index,#config.gates,heading,math.sqrt(dx*dx+dz*dz)/1000,gate.low,gate.high,gate.radius))
+end
 local function start()
   if disabled or current then return end
   local u,g = pilot()
@@ -75,7 +86,7 @@ local function start()
   current = {started=t, round=state.round, splits={}, next_gate=1}
   last, playerId = {pos=pos,t=t},u:getID()
   state.state,state.current = "running", current
-  say("Timer running. Fly gates in order.")
+  guidance()
 end
 local function tick()
   if disabled then return end
@@ -105,7 +116,7 @@ local function tick()
           break
         end
         current.next_gate = current.next_gate+1
-        say("Gate "..hit.gate.." complete")
+        guidance()
       end
       if current then last={pos=p,t=t} end
     end
@@ -152,4 +163,5 @@ paths[2] = missionCommands.addCommandForGroup(gid,"Cancel timing",menu,function(
   finish("cancelled",timer.getTime())
 end)
 paths[3] = missionCommands.addCommandForGroup(gid,"End challenge",menu,function() api.stop(true) end)
+paths[4] = missionCommands.addCommandForGroup(gid,"Next gate info",menu,guidance)
 return api.read()

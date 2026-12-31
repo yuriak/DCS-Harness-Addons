@@ -6,14 +6,12 @@ can use group text. Without the optional package, use Core F10 directly.
 
 ## Quick start
 
-Run in the Core checkout with the resident active. Replace the path if needed.
+Run these WSL examples from Core 2.1. Use `sh start.sh addons source` to check the selected collection. Review the code and effects before approving `use`. Enter the exact ID to enable or press Enter to cancel. The installed snapshot remains separate from live authorization.
 
 ```sh
-python tools/src/py/dcs_harness.py --args-json '{"path":"../DCS-Harness-Addons/voice.srs"}' addons link
-python tools/src/py/dcs_harness.py --args-json '{"id":"voice.srs"}' addons plan
-python tools/src/py/dcs_harness.py --args-json '{"id":"voice.srs","trust":"REVIEWED_DIGEST"}' addons enable
-python tools/src/py/dcs_harness.py --args-json '{"id":"voice.srs","command":"probe"}' addons run
-python tools/src/py/dcs_harness.py --args-json '{"id":"voice.srs","command":"clients"}' addons run
+sh start.sh use voice.srs
+sh start.sh --args-json '{"id":"voice.srs","command":"probe"}' addons run
+sh start.sh --args-json '{"id":"voice.srs","command":"clients"}' addons run
 ```
 
 Resolve the group ID and coalition in the current session. Confirm the intended listeners
@@ -21,18 +19,18 @@ and frequency. After `session attach` and explicit player authorization through 
 supply those returned identities and a new operation ID at the outer level.
 
 ```sh
-python tools/src/py/dcs_harness.py --args-json '{"id":"voice.srs","command":"say","guard":{"session_epoch":"CURRENT","generation":2,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","operation_id":"voice-01"},"args":{"group_id":41,"coalition":"blue","frequency":251000000,"text":"Gate one."}}' addons run
+sh start.sh --args-json '{"id":"voice.srs","command":"say","guard":{"session_epoch":"CURRENT","generation":2,"workspace_id":"WORKSPACE","resident_instance_id":"RESIDENT","operation_id":"voice-01"},"args":{"group_id":41,"coalition":"blue","frequency":251000000,"text":"Briefing complete."}}' addons run
 ```
 
 The optional provider is one of win, azure, aws or gcloud with an existing default
 voice. Omit it to inherit the DCS-gRPC configuration. Optional position is an object
 with lat, lon in degrees and alt in MSL metres. A group ID limits fallback text.
 Radio can reach other tuned listeners. Probe the actual descriptor with
-`grpc describe dcs.srs.v0.SrsService Transmit`. The native `grpc call` request uses
+`sh start.sh --args-json '{"service":"dcs.srs.v0.SrsService","method":"Transmit"}' grpc describe`. The native `grpc call` request uses
 the same guard and these fields inside its arguments.
 
 ```json
-{"service":"dcs.srs.v0.SrsService","method":"Transmit","request":{"coalition":"COALITION_BLUE","frequency":251000000,"ssml":"Gate one.","plaintext":"Gate one.","async":false},"timeout":5}
+{"service":"dcs.srs.v0.SrsService","method":"Transmit","request":{"coalition":"COALITION_BLUE","frequency":251000000,"ssml":"Briefing complete.","plaintext":"Briefing complete.","async":false},"timeout":5}
 ```
 
 Use GetClients with an empty request first. A known missing service, an empty list

@@ -1,4 +1,20 @@
-# Compatibility notes for extension authors
+# Compatibility and coverage · 兼容性与验证范围
+
+This collection targets **Core 2.1, API 2, Addon SDK 1 and Python 3.12**.
+See the [catalog](catalog.json) for exact package versions, declared effects and digests.
+The [Core verification guide](https://github.com/yuriak/DCS-Harness/blob/main/docs/verification.md) explains the test scope.
+
+| Capability | What has been checked | What to confirm locally |
+| --- | --- | --- |
+| Flight design | Indexed guidance without activation | The selected mission, available modules and pilot preferences |
+| Authoring and replay data | Offline WSL runs with Agentic, Sortie, Aigle and DMS using independent tools | Pin each tool in a separate environment. Check the player's own inputs, model readback and clock mapping |
+| Live components | Offline fixtures for the controller, timer and radio. A separate Core flight covered observation only | Actual menu visibility, script behavior, listeners and game effects need independent checks |
+| Windows automation | Local configuration and command preparation | Actual simulator launch and configuration changes |
+| Agent clients | A local, signed-out Codex App Server accepted a temporary idle thread. Claude Code and DSH are integration only | Authenticated reminders, host behavior and delivery during a flight remain unverified |
+
+先在 Core 执行 `addons source` 核对目录，再用 `addons read ID` 查看技能或指南。已有安装快照可能与目录不同。启用扩展不会自动授权写入本局。
+
+## Other projects
 
 These are source-level design references. No connection to the applications in
 this table has been tested for this candidate. The links identify the revision
@@ -6,7 +22,7 @@ behind each comparison. Verify upstream conditions and licenses independently
 before distribution. Use the application's own environment, separate profile
 and native exit controls. Core takeover only affects work submitted through Core.
 
-## Authoring and Lua
+### Authoring and Lua
 
 | Project and source | Appropriate use and dependencies | Ownership, handoff and recovery |
 | --- | --- | --- |
@@ -17,7 +33,7 @@ and native exit controls. Core takeover only affects work submitted through Core
 | [dcs-lua-runner-mcp](https://github.com/sevenfifty777/dcs-lua-runner-mcp/blob/912ecea138d8abf3eb1bd82e6825fe8e7f2ad5a5/src/index.ts#L93) | Existing mission and GUI HTTP bridges use different execution contexts. A GUI result cannot establish mission state. | For equivalent mission inspection use a scoped Core Lua Eval reading Unit.getByName. Never forward unknown code. Stop the original service independently before changing writers. |
 | [MoosePyBridge](https://github.com/funkyfranky/MoosePyBridge/blob/3e3ba7fcf847430a4e6acd7049aa1a51834ca9b2/python/moosebridge/server.py#L95) | Consider the dedicated Python SDK and local TCP bridge for MOOSE OPS with its mission library. | Allocate each group to a single controller. For ordinary lookups, check GROUP and its database via Eval. Stop the bridge and verify surviving mission callbacks before a handoff. |
 
-## Voice and specialist services
+### Voice and specialist services
 
 | Project and source | Appropriate use and dependencies | Ownership, handoff and recovery |
 | --- | --- | --- |
@@ -25,7 +41,7 @@ and native exit controls. Core takeover only affects work submitted through Core
 | [Piper](https://github.com/OHF-Voice/piper1-gpl/blob/5c537beb366e6bec94f217a8a8953362d68b9922/src/piper_tts/voice.py#L584) | Render a local WAV briefing with a separately installed voice. Engine and voice terms are distinct. | Producer owns the staging file. Check voice authorization and listen locally before handoff. Remove only owned outputs or fall back to text. |
 | [SRS ExternalAudio](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/c9d8288b5a3493acf4563d7ffebb5e4b7e1e4239/DCS-SR-ExternalAudio/Audio/AudioGenerator.cs#L323) | The referenced file branch accepts MP3 or OGG. A WAV path can instead be spoken as text. | Use an authorized conversion outside Core, allocate the frequency once and confirm with a real listener. Stop the external sender on failure. The voice.srs package uses SrsService directly. |
 
-## Alternative control and review
+### Alternative control and review
 
 | Project and source | Appropriate use and dependencies | Ownership, handoff and recovery |
 | --- | --- | --- |

@@ -8,6 +8,27 @@ from pathlib import Path
 ROOT = Path(os.environ.get("DCS_WORKSPACE", os.getcwd())).resolve()
 
 
+def resolve_socket(value):
+    """Resolve only the link explicitly selected by the user, into a private endpoint."""
+    import stat
+
+    link = Path(value)
+    if os.name != "posix" or not link.is_absolute() or not link.is_symlink():
+        raise ValueError("Select the absolute Unix socket link.")
+    target = link.resolve(strict=True)
+    for file in (link, target):
+        parent = file.parent.stat()
+        if (
+            parent.st_uid != os.getuid()
+            or parent.st_mode & 0o077
+            or file.lstat().st_uid != os.getuid()
+        ):
+            raise PermissionError("Private directories required.")
+    if not stat.S_ISSOCK(target.stat().st_mode):
+        raise ValueError("Select an App Server socket.")
+    return str(target)
+
+
 def request(plugin, command, args, timeout=2):
     state = json.loads((ROOT / "runtime/v2/server.json").read_text(encoding="utf8"))
     if state["host"] != "127.0.0.1" or type(state["port"]) != int:

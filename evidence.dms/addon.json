@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "evidence.dms",
   "title": "DMS Tacview evidence",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "core_api": ">=2,<3",
   "provides": [
     "evidence.acmi"
@@ -49,5 +49,24 @@
   "files": [
     "plugin.py"
   ],
-  "source": "DCS-Harness-Addons/evidence.dms"
+  "source": "DCS-Harness-Addons/evidence.dms",
+  "discovery": {
+    "keywords": [
+      "复盘",
+      "战报",
+      "飞行记录",
+      "tacview",
+      "acmi"
+    ],
+    "operations": {
+      "probe": [
+        "executable"
+      ],
+      "summarize": [
+        "executable",
+        "path"
+      ]
+    },
+    "fallback": "debrief summarize"
+  }
 }

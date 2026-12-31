@@ -1,22 +1,23 @@
-# Codex interactive bridge · 1.0.1
+# Codex interactive bridge · 1.1.0rc1
 
-Requires Core 2, Python 3.12 and a shared Codex App Server. The bridge uses
+For a player-selected Unix socket link, add `--resolve-socket` to the pairing script. The link and endpoint must be in private directories owned by the same local user. It resolves once and never scans for a daemon. Use a new pairing after endpoint changes. Windows uses the loopback URL and token-file path. Use passive inbox queries when no dedicated interactive thread is available.
+
+Requires Core 2.1, Python 3.12 and a shared Codex App Server. The bridge uses
 the existing interactive thread and account. Choose a main thread dedicated
 to DCS. Pause or disconnect before giving this thread unrelated work.
 
 ## Local setup
 
-Run in the Core checkout. Substitute the actual package directory for ADDONS
-and the reviewed digest from plan. Install the isolated socket dependency in
-the resident interpreter, then restart the resident when necessary.
+Run from Core 2.1 on WSL with the matching `addons/` checkout. Check the selected source and installed snapshot. Review the plan before approving `use`. The player chooses the dedicated session and explicitly authorizes fixed reminders. Replace the owner below with the exact active instance.
+
+Install the optional socket dependency in the environment used by the resident. Restart it only after checking for active work.
 
 ~~~sh
-runtime/v2/venv/bin/python -m pip install -r ADDONS/agent.codex/requirements.txt
-python tools/src/py/dcs_harness.py --args-json '{"path":"ADDONS/agent.codex"}' addons link
-python tools/src/py/dcs_harness.py --args-json '{"id":"agent.codex"}' addons plan
-python tools/src/py/dcs_harness.py --args-json '{"id":"agent.codex","trust":"DIGEST"}' addons enable
-python tools/src/py/dcs_harness.py --args-json '{"provider":"agent.codex"}' agent probe
-python tools/src/py/dcs_harness.py session attach
+sh start.sh addons source
+runtime/v2/venv/bin/python -m pip install -r addons/agent.codex/requirements.txt
+sh start.sh use agent.codex
+sh start.sh --args-json '{"provider":"agent.codex"}' agent probe
+sh start.sh session attach
 ~~~
 
 Use a socket already serving this thread. If none exists, the player can
@@ -34,8 +35,8 @@ fixed reminders, use the following. Supply `--thread UUID` if CODEX_THREAD_ID
 is unavailable. The helper never selects a recent or closed thread.
 
 ~~~sh
-python ADDONS/agent.codex/scripts/pair.py --owner game.director/default --socket "$HOME/.dcs-codex/app.sock" --approve-fixed-reminders
-python tools/src/py/dcs_harness.py agent status
+runtime/v2/venv/bin/python addons/agent.codex/scripts/pair.py --owner OWNER/INSTANCE --socket "$HOME/.dcs-codex/app.sock" --approve-fixed-reminders
+sh start.sh agent status
 ~~~
 
 For Windows use `runtime\v2\venv\Scripts\python.exe` and a user-only ACL on
@@ -69,14 +70,14 @@ requires one fresh metadata check. Ordinary rejection, uncertain replies,
 interruption, another turn or lost authorization end this attempt. Review
 `inbox list` and claim any still-valid request manually. A race remains
 between observation and native submission. Acceptance confirms only the
-RPC. Real account and client behavior await L06.
+RPC. A local 0.180.0 App Server check confirmed idle thread identification and refusal of a different workspace. Delivery to a signed-in account and model wake-up remain unverified.
 
 Automation pause keeps valid bindings and cancels stale grants. Resume
 requires a fresh control check. No old menu invitation will be pushed.
 Muted reminders are never replayed automatically. Takeover and stop revoke
-the pairing. Version 1.0.1 requires review and trust of its new package digest.
+the pairing. Version 1.1.0rc1 requires review and trust of its new package digest.
 
-Use Core's operation/connected guide for the subscription and claim sequence.
+Use Core's [connected guide](https://github.com/yuriak/DCS-Harness/blob/main/skills/operation/references/connected.md) for the subscription and claim sequence.
 To exit, invoke `agent disconnect` with binding_id and generation. For an
 emergency run `control takeover`. Disable or remove with `addons disable`
 and `addons remove` using id agent.codex. To upgrade, disconnect, disable,

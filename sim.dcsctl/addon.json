@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "sim.dcsctl",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "title": "Windows test profile and manual handoff",
   "core_api": ">=2,<3",
   "provides": [
@@ -58,5 +58,27 @@
       "controller source only"
     ],
     "limitations": "Windows and restart behavior await live approval."
+  },
+  "discovery": {
+    "keywords": [
+      "启动",
+      "加载",
+      "模拟器",
+      "截图",
+      "Windows",
+      "profile"
+    ],
+    "operations": {
+      "manual": [],
+      "probe": [],
+      "profiles": [],
+      "status": [],
+      "plan": [],
+      "start": [],
+      "load": [],
+      "screenshot": [],
+      "wait-log": []
+    },
+    "fallback": "load manually"
   }
 }

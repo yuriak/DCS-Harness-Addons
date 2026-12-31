@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "id": "training.timer",
-  "version": "1.0.1",
-  "title": "Ordered gate challenge",
+  "version": "1.1.0rc1",
+  "title": "Route timing and split records",
   "core_api": ">=2,<3",
   "provides": [
     "game.timer"
@@ -34,8 +34,7 @@
     }
   ],
   "external": [
-    "DCS-gRPC 9bb12cf with Eval",
-    "pydcs c6e16c8 for authoring"
+    "DCS-gRPC 9bb12cf with Eval"
   ],
   "entrypoints": [
     {
@@ -46,17 +45,15 @@
     }
   ],
   "files": [
-    "build.py",
     "course.json",
     "course.lua",
-    "plugin.py"
+    "plugin.py",
+    "README.md"
   ],
   "skills": [
     "skills/timer/SKILL.md"
   ],
-  "examples": [
-    "README.md"
-  ],
+  "examples": [],
   "license": "Apache-2.0",
   "source": "DCS-Harness-Addons/training.timer",
   "upstream": {
@@ -82,5 +79,36 @@
       "limitations": "candidate, live unverified",
       "supersedes": null
     }
+  },
+  "discovery": {
+    "keywords": [
+      "训练",
+      "飞行",
+      "计时",
+      "成绩",
+      "穿门",
+      "gate",
+      "race"
+    ],
+    "operations": {
+      "course": [
+        "course"
+      ],
+      "install": [
+        "course",
+        "notify"
+      ],
+      "read": [],
+      "save": [],
+      "publish": [
+        "round"
+      ],
+      "announce": [
+        "round"
+      ],
+      "stop": []
+    },
+    "fallback": "save locally",
+    "exit": "F10 → Gate timer → End challenge. Save and stop before disable."
   }
 }

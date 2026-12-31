@@ -1,4 +1,4 @@
-"""X4. Usage and isolation are documented in training.timer/README.md."""
+"""Legacy opt-in cross-module check. Requires an isolated client fixture."""
 
 import json
 import subprocess

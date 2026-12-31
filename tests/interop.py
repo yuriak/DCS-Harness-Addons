@@ -644,7 +644,7 @@ def main():
                         )
                     run("handoff", lambda: handoff(host, original, dst), ok)
                     for variant in json.loads(
-                        (ROOT / "examples.weather-remix/variants.json").read_bytes()
+                        (ROOT / "tests/fixtures/temperature-variants.json").read_bytes()
                     )["variants"]:
                         if variant["temperature"] == 13:
                             continue

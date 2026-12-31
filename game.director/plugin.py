@@ -268,7 +268,11 @@ def _menu(host, config, run, path):
     host.call(
         "f10",
         "add-menu",
-        {"parent_id": "root", "item_id": "liaison", "name": "Harbor liaison"},
+        {
+            "parent_id": "root",
+            "item_id": "liaison",
+            "name": "Flight liaison" if run.get("roles") else "Harbor liaison",
+        },
     )
     run["menu"] = True
     _save(path, run)
@@ -293,7 +297,10 @@ def _menu(host, config, run, path):
     except Exception:
         _stop(host, path, run)
         raise
-    return {"menu": "Harbor liaison", "handoff": "End assistance"}
+    return {
+        "menu": "Flight liaison" if run.get("roles") else "Harbor liaison",
+        "handoff": "End assistance",
+    }
 
 
 def _act(host, command, args, config, path, run, sample):
@@ -410,6 +417,34 @@ def invoke(host, command, args):
         )
     try:
         path, run = _state(host)
+        if "roles" in args:
+            roles = args["roles"]
+            required = {
+                "player",
+                "player_unit",
+                "reserve",
+                "reserve_unit",
+                "player_type",
+                "reserve_type",
+            }
+            if (
+                command != "open"
+                or run["menu"]
+                or not isinstance(roles, dict)
+                or set(roles) != required
+                or not all(
+                    isinstance(v, str) and v.strip() and len(v) <= 128
+                    for v in roles.values()
+                )
+                or roles["player"] == roles["reserve"]
+                or roles["player_unit"] == roles["reserve_unit"]
+            ):
+                host.fail(
+                    "INVALID_ARGUMENT",
+                    "Bind distinct player and reserve groups, units and types at first open.",
+                )
+            run["roles"] = dict(roles)
+        config.update(run.get("roles", {}))
         if command != "report":
             host.require_active()
         if command == "stop":

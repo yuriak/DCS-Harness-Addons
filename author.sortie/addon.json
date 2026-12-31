@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "author.sortie",
   "title": "Sortie offline weather editor",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "core_api": ">=2,<3",
   "provides": [
     "mission.weather"
@@ -52,5 +52,31 @@
     "plugin.py",
     "requirements.txt"
   ],
-  "source": "DCS-Harness-Addons/author.sortie"
+  "source": "DCS-Harness-Addons/author.sortie",
+  "discovery": {
+    "keywords": [
+      "编辑",
+      "天气",
+      "气温",
+      "修改",
+      "weather",
+      "remix"
+    ],
+    "operations": {
+      "probe": [
+        "python",
+        "node",
+        "server"
+      ],
+      "weather": [
+        "python",
+        "node",
+        "server",
+        "path",
+        "output",
+        "temperature"
+      ]
+    },
+    "fallback": "mission edit"
+  }
 }

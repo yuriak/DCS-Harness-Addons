@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "author.agentic",
   "title": "Agentic strict mission compiler",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "core_api": ">=2,<3",
   "provides": [
     "mission.compile"
@@ -52,5 +52,29 @@
     "requirements.txt",
     "schema-index.json"
   ],
-  "source": "DCS-Harness-Addons/author.agentic"
+  "source": "DCS-Harness-Addons/author.agentic",
+  "discovery": {
+    "keywords": [
+      "创作",
+      "生成",
+      "编译",
+      "mission",
+      "generate",
+      "spec"
+    ],
+    "operations": {
+      "probe": [
+        "python"
+      ],
+      "schema": [
+        "python"
+      ],
+      "compile": [
+        "python",
+        "output"
+      ],
+      "examples": []
+    },
+    "fallback": "mission create"
+  }
 }

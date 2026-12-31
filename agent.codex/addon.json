@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "agent.codex",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "title": "Codex interactive DCS inbox",
   "core_api": ">=2,<3",
   "provides": [
@@ -56,5 +56,16 @@
     ],
     "limitations": "Requires shared App Server and an authorized main thread. Live account and native delivery await L06."
   },
-  "source": "DCS-Harness-Addons/agent.codex"
+  "source": "DCS-Harness-Addons/agent.codex",
+  "discovery": {
+    "keywords": [
+      "连接",
+      "提醒",
+      "通知",
+      "唤醒",
+      "codex"
+    ],
+    "operations": {},
+    "fallback": "inbox wait"
+  }
 }

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "author.aigle",
   "title": "Aigle archive inspection",
-  "version": "1.0.1",
+  "version": "1.1.0rc1",
   "core_api": ">=2,<3",
   "provides": [
     "mission.archive"
@@ -48,5 +48,25 @@
     "plugin.py",
     "requirements.txt"
   ],
-  "source": "DCS-Harness-Addons/author.aigle"
+  "source": "DCS-Harness-Addons/author.aigle",
+  "discovery": {
+    "keywords": [
+      "读取",
+      "检查",
+      "归档",
+      "独立",
+      "inspect",
+      "archive"
+    ],
+    "operations": {
+      "probe": [
+        "python"
+      ],
+      "inspect": [
+        "python",
+        "path"
+      ]
+    },
+    "fallback": "mission inspect"
+  }
 }
